@@ -74,27 +74,65 @@ matched <- test_fun(filter = "matched='true'  AND neural_vessel_type='Likely Fis
 unmatched / (unmatched + matched)
 
 # Build API call function for data from all countries 2017-2025
+  
 get_data <- function(id, yr, matched) {
-  country <- gfw_sar_vessel_detections(
-    spatial_resolution = "LOW",
-    temporal_resolution = "YEARLY",
-    start_date = paste0(yr, "01-01"),
-    end_date = paste0(yr + 1, "01-01"),
-    region = id, 
-    region_source = "EEZ",
-    filter_by = paste0("matched='", matched, "' AND neural_vessel_type='Likely Fishing'"),
-    key = key)
-  Sys.sleep(1) # adds time between calls to not hit limit
+  country <- tryCatch( # keeps api call going even if one id fails
+    gfw_sar_vessel_detections(
+      spatial_resolution = "LOW", 
+      temporal_resolution = "YEARLY",
+      start_date = paste0(yr, "-01-01"), 
+      end_date = paste0(yr + 1, "-01-01"),
+      region = id, 
+      region_source = "EEZ",
+      filter_by = paste0("matched='", matched,
+                         "' AND neural_vessel_type='Likely Fishing'"),
+      key = key),
+    error = function(e) { message("Failed: ", id, " ", yr); NULL }) # tells you which rows failed
+  Sys.sleep(1) # adds time between calls to avoid hitting limit
   if (is.null(country)) NA else sum(as.numeric(country$Detections))
 }
+
+# Test function
+get_data(grid$id[1], grid$year[1], "false")
 
 # Create grid to apply function over
 grid <- expand_grid(id = my_eez$id, year = 2017:2025)
 
-# Apply function to retrieve unmatched fishing vessels per country and year
+# Apply function to retrieve unmatched (matched=false) fishing vessels per country and year
+grid$fish_unmatched <- mapply(get_data, grid$id, grid$year, "false")
+
+# Apply function to retrieve matched (matched=true) fishing vessels per country and year
+grid$fish_matched <- mapply(get_data, grid$id, grid$year, "true")
+
+# Check for NA values
+anyNA(grid) 
+
+# Make a column for the proportion of 
+
+# Save output as a file for future use
+write.csv(grid, "raw_counts.csv", row.names = FALSE) # can be read in later as `grid <- read.csv("raw_counts.csv")`
+
+# Join grid back to my_eez 
+sar_data <- full_join(grid, my_eez, by = "id")
+
+# Combine USA EEZs and add proportion of unmatched/matched (for plotting, not for statistical test) 
+country_year <- sar_data |> 
+  group_by(iso, year) |> 
+  summarise(
+    fish_unmatched = sum(fish_unmatched),
+    fish_matched = sum(fish_matched), .groups = "drop"
+  ) |> 
+  mutate(dark_vessel_prop = fish_unmatched / (fish_unmatched + fish_matched))
+
+# Each row now represents SAR vessel detections of one country's EEZ for one year 
+
+# Save output as clean data
+write.csv(country_year, "clean_data.csv", row.names = FALSE) # can be read in later as `df <- read.csv("clean_data.csv")`
 
 
-# Apply function to retrieve matched fishing vessels per country and year
+
+
+
 
 
 
