@@ -1,25 +1,71 @@
 ---
-title: "Catchy Title Pending"
+title: "Investigating the occurrence of dark fishing vessels in the world's most active fishing countries"
 author: "Courtney Lorey, Bren School of Environmental Science & Management, University of California, Santa Barbara"
 date: "2026-12-11"
 format: html
 ---
 
-[image]
+<p align="center">
+  <img src="fishing-effort-analysis/images/northeast-fishing-boats.jpg" width="600" alt="Northeast fishing boats">
+  <br>
+  <a href="https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018">NOAA Fisheries</a>
+</p>
 
 ### Background
 
+How much do we really know about human activity at sea? Despite rapidly accelerating technology and tracking capabilities, it seems the answer is still "not much." A 2024 study by Paolo et al. found that about 75% of the world's industrial fishing vessels are not publicly tracked, with much of this untracked activity occurring in South Asia, Southeast Asia, and Africa.[^1] This is a statistic with concerning implications for the amount of illegal, unreported, and unregulated (IUU) fishing likely occurring at a global scale. 
+
+However, it is also important to note that just because a vessel is untracked doesn't necessarily mean that it is fishing illegally. Every country has different requirements for public tracking of its vessels, with some known for having relatively great coverage (such as the European Union), some known for having relatively weak coverage (such as the United States)[^2]. This begs the question, where does the United States stand when it comes to fishing transparency, especially when compared to major fishing nations with high rates of untracked activity? 
+
+Using Global Fishing Watch vessel detection data from 2017 to 2025[^3] and after accounting for year-to-year changes, this analysis asks how much the proportion of "dark" fishing vessels differs between the United States and nine of the world's most active fishing nations: China, Indonesia, India, Vietnam, Japan, North Korea, Thailand, South Korea, and Malaysia.
+
+**Dark fishing vessels** are defined here as vessels detected by synthetic-aperture radar (SAR) and classified as "likely fishing" per the Paolo et al. (2024) neural-net classification approach that **do not** broadcast AIS positioning and are therefore not publicly tracked. 
+
+This question is relevant to the ongoing global investigation into the nature of IUU fishing, which continues to pose a threat to livelihoods, food security, fishery-dependent economies, and the environment.[^4] It also builds off Paolo et al. (2024), which looked at SAR detections of dark vessels from 2017-2021.[^1] This analysis looks at the full range of available SAR data from 2017 to 2025 and reveals interesting new trends that have occurred since the publication of Paolo et al. By looking at dark fishing vessel proportions across these nations in comparison to the United States, we can gain insight into where the US fishing transparency stands in relation to other major fishing countries.
+
+[^1]: Paolo, Fernando S., David Kroodsma, Jennifer Raynor, et al. “Satellite Mapping Reveals Extensive Industrial Activity at Sea.” Nature 625, no. 7993 (2024): 85–91. [https://doi.org/10.1038/s41586-023-06825-8](https://doi.org/10.1038/s41586-023-06825-8).
+
+[^2]: https://usa.oceana.org/wp-content/uploads/sites/4/Transparency-at-Sea-The-U.S.-Lags-Behind-w-DOI86.pdf
+
+[^3]: Global Fishing Watch. 2026, updated daily. 4Wings API v3, 2017-2025. Data set accessed 2026-12-05 at [https://globalfishingwatch.org/our-apis/](https://globalfishingwatch.org/our-apis/). 4Wings API v3 documentation accessed via [https://globalfishingwatch.org/our-apis/documentation/docs/v3/4wings](https://globalfishingwatch.org/our-apis/documentation/docs/v3/4wings).
+
+[^4]: ​Wilcox, C., Mann, V., Cannard, T., Ford, J., Hoshino, E and Pascoe, S. 2021. A review of illegal, unreported and unregulated fishing issues and progress in the Asia-Pacific Fishery Commission region. Bangkok and Hobart, FAO.​ [https://doi.org/10.4060/cb2640en](https://doi.org/10.4060/cb2640en)
+
 ### Data
+SAR satellite detections of publicly tracked and non-publicly tracked fishing vessels between 2017 and 2025 was retrieved from [Global Fishing Watch](https://globalfishingwatch.org/our-apis/) using the 4Wings API.
+
+Cleaning
 
 ### Methods 
+Chose beta regression because it is looking at continuous proportions, not successes out of n trials.
+
+We do not account for: 
+AIS coverage increases (mediator)
+Satellite coverage, which may not be equal across all countries and does not sample most of the open ocean. There was also a Sentinel-1B failure in December 2021. (not a confounder but might impact the response variable, the proportion of dark vessels)
+Impact of COVID-19 on all worldwide fishing (potential confounder)
+Small vessel fleets, as SAR does not capture vessels under 15m (mediator)
+
+#### Limitations
+This analysis relies on the assumptions and limitations of the Paolo et al 2024 study. 
 
 ### Results
 
+
 ### Discussion
+Many of these countries have little to no AIS requirements, which explains the high proportion of dark vessels. 
+
+Caveat the US uses VMS to track its vessels, it's just not public and therefore not transparent 
+
+US only requires AIS for vessels 65 ft and longer, and only requires it to be used within 12nm of shore. https://usa.oceana.org/reports/transparency-at-sea-the-u-s-lags-behind/
 
 
+Further research into *why* some countries have such different proportions of dark fishing vessels would be an interesting next step. 
 
-### Rubric (to be deleted)
+* Add country-level AIS requirements to the into the model 
+* Determine the rate of AIS adoption by country and add this into the model to account for additional variation 
+* Conduct an interrupted time series study to investigate the impact of COVID on dark fishing vessel proportions by country, as this is a potential confounder 
+
+### Rubric
 
 #### Question and data (15%)
 - [ ] The blog post provides context and background for the question
@@ -43,8 +89,3 @@ format: html
 - [ ] The overall appearance of the blog post (e.g., figures, code outputs) is portfolio-quality
 - [ ] The writing is comprehensible to a technical audience
 - [ ] The project repository is well-organized and appropriately documented
-
-
-#### Questions for feedback
-Should the final blog post display any code or no?
-How can we eventually link this to our personal websites? 

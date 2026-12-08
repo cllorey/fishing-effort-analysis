@@ -1,3 +1,4 @@
+
 # Load libraries
 library(tidyverse)
 library(sf)
@@ -25,25 +26,17 @@ ggplot(sar, aes(year, qlogis(dark_vessel_prop), colour = iso)) +
 # Choose USA as the reference country, so each country's coefficient will be a comparison against the US
 sar$iso <- relevel(factor(sar$iso), ref = "USA")
 
-# Simple binomial model
-simple_model <- glm(cbind(fish_unmatched, fish_matched) ~ iso, family = binomial, data = subset(sar, year == "2023"))
-summary(simple_model)
+# Fit beta regression to look at proportions
+dark_vessel_beta <- betareg(dark_vessel_prop ~ iso + factor(year), data = sar)
+summary(dark_vessel_beta)
 
-# Interp: intercept = log odds that a US fishing vessel is dark, 
-# each country coefficient is the difference in log odds between that country and the US
+# Convert to odds ratios 
+exp(cbind(OR = coef(dark_vessel_beta)))
 
-# Full binomial model
-full_model <- glm(cbind(fish_unmatched, fish_matched) ~ iso + factor(year), family = binomial, data = sar)
-summary(full_model)
+# Odds are hard to think about, use predictions instead - how to do this?
 
-# Convert to odds ratios
-exp(cbind(OR = coef(full_model), confint(full_model)))
 
-# Check for overdispersion 
-deviance(full_model) / df.residual(full_model)
 
-# Overdispersed!!
 
-# Fit beta regression instead 
-beta_reg_model <- betareg(dark_vessel_prop ~ iso + factor(year), data = sar)
-summary(beta_reg_model)
+
+
