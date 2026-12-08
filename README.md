@@ -1,4 +1,4 @@
-# Fishing Effort Analysis
+# Dark Fishing Vessel Analysis
 
 ![Global Fishing Watch](images/GFW-map-2026-11-25T06-37-54.png)
 <p align="center">
@@ -6,37 +6,34 @@
 </p>
 
 ## About
-This repository contains data and code for an analysis and [blog post](https://cllorey.github.io/fishing-effort-analysis/reports/blog-post.html) investigating the impact of the COVID-19 pandemic on US fishing effort.
+This repository contains data and code for an analysis and [blog post](https://cllorey.github.io/fishing-effort-analysis/reports/blog-post.html) investigating the proportion of dark fishing vessels between 2017 and 2025 in ten countries with the highest fishing effort per Paolo et al, 2024. 
 
 ## Repository Structure
-
-[this is a placeholder, delete comments/update with correct file structure later]
 
 ```
 fishing-effort-analysis
 ├── README.md
-├── _quarto.yml # tells Quarto to render your blog post into docs/
-├── data/       # raw input data and metadata (never edited by hand)
-├── docs/       # rendered blog post, published with GitHub Pages
-├── output/     # cleaned data and other intermediate files
-├── R/          # R scripts with function definitions
+├── _quarto.yml 
+├── data/       
+├── docs/       
+├── images/       
+├── output/     
+├── R/          
 └── reports/
     └── blog-post.qmd
 
 ```
 
 ## Data Access
-The data for this analysis is not housed in this repository. Fishing effort data for [insert years or other specs] was downloaded from [Global Fishing Watch](https://globalfishingwatch.org/data-download/) and used locally. Data files:
-* `insert_filename`
-* `insert_filename`
+Synthetic Aperture Radar (SAR) satellite detections of publicly tracked and non-publicly tracked fishing vessels between 2017 and 2025 was retrieved from [Global Fishing Watch](https://globalfishingwatch.org/our-apis/) using the 4Wings API. Data files:
+* `data/raw_counts.csv`
+* `output/clean_data.csv`
 
 ## Authors
-[Courtney Lorey](https://github.com/cllorey/cll214final), Bren School of Environmental Science & Management, University of California, Santa Barbara
+[Courtney Lorey](https://github.com/cllorey), Bren School of Environmental Science & Management, University of California, Santa Barbara
 
 ## References
 
-[EXAMPLE REFERENCE FORMAT BELOW - UPDATE/REPLACE]
+Global Fishing Watch. 2026, updated daily. 4Wings API v3, 2017-2025. Data set accessed 2026-12-05 at [https://globalfishingwatch.org/our-apis/](https://globalfishingwatch.org/our-apis/). 4Wings API v3 documentation accessed via [https://globalfishingwatch.org/our-apis/documentation/docs/v3/4wings](https://globalfishingwatch.org/our-apis/documentation/docs/v3/4wings).
 
-Flanders Marine Institute (2024). The intersect of the Exclusive Economic Zones and IHO sea areas, version 5. Available online at https://www.marineregions.org/. https://doi.org/10.14284/699
-
-County of Los Angeles. (2025). *Palisades and Eaton Dissolved Fire Perimeters* [Data set]. LA County Open Data. Retrieved November 2026, from [https://data.lacounty.gov/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about](https://data.lacounty.gov/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about)
+Paolo, Fernando S., David Kroodsma, Jennifer Raynor, et al. “Satellite Mapping Reveals Extensive Industrial Activity at Sea.” Nature 625, no. 7993 (2024): 85–91. [https://doi.org/10.1038/s41586-023-06825-8](https://doi.org/10.1038/s41586-023-06825-8).
