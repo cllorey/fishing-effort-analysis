@@ -32,18 +32,70 @@ This question is relevant to the ongoing global investigation into the nature of
 [^4]: ​Wilcox, C., Mann, V., Cannard, T., Ford, J., Hoshino, E and Pascoe, S. 2021. A review of illegal, unreported and unregulated fishing issues and progress in the Asia-Pacific Fishery Commission region. Bangkok and Hobart, FAO.​ [https://doi.org/10.4060/cb2640en](https://doi.org/10.4060/cb2640en)
 
 ### Data
-SAR satellite detections of publicly tracked and non-publicly tracked fishing vessels between 2017 and 2025 was retrieved from [Global Fishing Watch](https://globalfishingwatch.org/our-apis/) using the 4Wings API.
+SAR satellite detections of publicly tracked and non-publicly tracked vessels classified as "likely fishing" between 2017 and 2025 was retrieved from [Global Fishing Watch](https://globalfishingwatch.org/our-apis/) using the 4Wings API. Global Fishing Watch obtains SAR imagery from the [Copernicus Sentinel-1 mission of the European Space Agency (ESA)](https://sentinel.esa.int/web/sentinel/), and AIS data (used to match SAR detections with known vessel locations) from satellite providers ORBCOMM and Spire. 
 
-Cleaning
+Raw counts were retrieved using the 4Wings API, with each row containing a country ID (a four-digit integer, `id`), a year (`year`), counts of fishing vessels with a known location (matched with AIS and therefore publicly tracked,  `fish_matched`), and counts of fishing vessles without a known location (not matched with an AIS location and therefore not publicly tracked, `fish_unmatched`). Put simply, each row represents SAR vessel detections of one country's Exclusive Economic Zone (EEZ) for one year.
+
+Raw data was joined with a subset of EEZs (retrieved with the GFW Context Layers API and filtered to EEZs of interest), grouped and summarized by country (ISO 3166-1 alpha-3) and year, and mutated to include a column `dark_vessel_prop` with the proportion of unmatched vessels for each row.
 
 ### Methods 
-Chose beta regression because it is looking at continuous proportions, not successes out of n trials.
+
+Predictor - country
+Response - dark vessel proportion 
+
+DAG
+
+A beta regression model was chosen to evaluate proportions. 
+
+$H_0: \beta_j = 0$
+
+$H_A: \beta_j \not= 0$
 
 We do not account for: 
 AIS coverage increases (mediator)
 Satellite coverage, which may not be equal across all countries and does not sample most of the open ocean. There was also a Sentinel-1B failure in December 2021. (not a confounder but might impact the response variable, the proportion of dark vessels)
 Impact of COVID-19 on all worldwide fishing (potential confounder)
 Small vessel fleets, as SAR does not capture vessels under 15m (mediator)
+
+```{r}
+#| echo: false
+
+# Load libraries
+library(tidyverse)
+library(ggplot2)
+library(here)
+library(betareg)
+
+# Load clean data
+sar <- read.csv(here("fishing-effort-analysis", "output", "clean_data.csv"))
+```
+
+```{r}
+#| code-fold: true
+
+# Plot clean data
+ggplot(sar, aes(year, dark_vessel_prop, color = iso)) + 
+  geom_line() +
+  geom_point() + 
+  ylim(0, 1) + 
+  labs(color = "Country") + 
+  xlab("Year") + 
+  ylab("Proportion of dark fishing vessels")
+```
+
+```{r}
+# Set USA as the reference country so each country coefficient will compare against the USA
+sar$iso <- relevel(factor(sar$iso), ref = "USA")
+
+# Fit beta regression to look at proportions
+dark_vessel_beta <- betareg(dark_vessel_prop ~ iso + factor(year), data = sar)
+summary(dark_vessel_beta)
+
+# Convert to odds ratios 
+exp(cbind(OR = coef(dark_vessel_beta)))
+
+# Odds are hard to think about, use predictions instead - how to do this?
+```
 
 #### Limitations
 This analysis relies on the assumptions and limitations of the Paolo et al 2024 study. 

@@ -2,13 +2,13 @@
 
 # Load libraries
 library(tidyverse)
-library(sf)
-library(tmap)
 library(gfwr)
+
+# API key
 key <- gfw_auth()
 
 # Access EEZ region IDs through GFW Context Layers API
-eez <- gfw_regions(region_source = "EEZ", key = gfw_auth())
+eez <- gfw_regions(region_source = "EEZ", key = key)
 
 # Create vector of ISO country codes for countries of interest 
 my_iso <- c("CHN", "IDN", "IND", "VNM", "USA", "JPN", "PRK", "THA", "KOR", "MYS")
