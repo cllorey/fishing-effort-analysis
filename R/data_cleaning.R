@@ -1,12 +1,10 @@
+# GFW 4Wings API call to retrieve SAR detections from top 10 fishing countries per Paolo et al 2024 
 
 # Load libraries
 library(tidyverse)
 library(sf)
 library(tmap)
-library(gfwr) # Installed package per gfwr documentation
-
-
-# Looking at SAR detections from top 10 fishing countries 
+library(gfwr)
 key <- gfw_auth()
 
 # Access EEZ region IDs through GFW Context Layers API
@@ -20,10 +18,7 @@ my_eez <- eez |>
   filter(iso %in% my_iso) |> 
   subset(id != 8333.00) # Exclude Andaman and Nicobar
 
-
-# Accessing SAR data
-
-# Test function 
+# Test API call
 test <- gfw_sar_vessel_detections(
   spatial_resolution = "LOW", 
   temporal_resolution = "YEARLY",
@@ -52,7 +47,7 @@ test2 <- gfw_sar_vessel_detections(
 )
 sum(test$Detections)
 
-# Turn into function for additional tests 
+# Turn API call into a function for additional tests 
 test_fun <- function(filter = NULL) {
   out <- gfw_sar_vessel_detections(
     spatial_resolution = "LOW", temporal_resolution = "YEARLY",
@@ -74,9 +69,8 @@ matched <- test_fun(filter = "matched='true'  AND neural_vessel_type='Likely Fis
 unmatched / (unmatched + matched)
 
 # Build API call function for data from all countries 2017-2025
-  
 get_data <- function(id, yr, matched) {
-  country <- tryCatch( # keeps api call going even if one id fails
+  country <- tryCatch( # keeps API call going even if one row fails
     gfw_sar_vessel_detections(
       spatial_resolution = "LOW", 
       temporal_resolution = "YEARLY",
