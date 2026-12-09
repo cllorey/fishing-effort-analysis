@@ -38,25 +38,6 @@ Raw counts were retrieved using the 4Wings API, with each row containing a count
 
 Raw data was joined with a subset of EEZs (retrieved with the GFW Context Layers API and filtered to EEZs of interest), grouped and summarized by country (ISO 3166-1 alpha-3) and year, and mutated to include a column `dark_vessel_prop` with the proportion of unmatched vessels for each row.
 
-### Methods 
-
-Predictor - country
-Response - dark vessel proportion 
-
-DAG
-
-A beta regression model was chosen to evaluate proportions. 
-
-$H_0: \beta_j = 0$
-
-$H_A: \beta_j \not= 0$
-
-We do not account for: 
-AIS coverage increases (mediator)
-Satellite coverage, which may not be equal across all countries and does not sample most of the open ocean. There was also a Sentinel-1B failure in December 2021. (not a confounder but might impact the response variable, the proportion of dark vessels)
-Impact of COVID-19 on all worldwide fishing (potential confounder)
-Small vessel fleets, as SAR does not capture vessels under 15m (mediator)
-
 ```{r}
 #| echo: false
 
@@ -68,22 +49,68 @@ library(betareg)
 
 # Load clean data
 sar <- read.csv(here("fishing-effort-analysis", "output", "clean_data.csv"))
+
+# Add country names for plotting
+country_names <- c(CHN = "China", IDN = "Indonesia", IND = "India", VNM = "Vietnam", 
+                   USA = "United States", JPN = "Japan", PRK = "North Korea", 
+                   THA = "Thailand", KOR = "South Korea", MYS = "Malaysia")
+sar$country <- country_names[as.character(sar$iso)]
 ```
 
 ```{r}
 #| code-fold: true
 
-# Plot clean data
-ggplot(sar, aes(year, dark_vessel_prop, color = iso)) + 
+# Plot dark fishing vessel proportions
+ggplot(sar, aes(x = year, y = dark_vessel_prop, color = country)) + 
   geom_line() +
   geom_point() + 
   ylim(0, 1) + 
-  labs(color = "Country") + 
+  labs(title = "Dark fishing vessel proportions (2017-2025)", color = "Country") + 
   xlab("Year") + 
   ylab("Proportion of dark fishing vessels")
 ```
 
 ```{r}
+#| code-fold: true
+
+# Prepare data for plotting
+counts_plot <- sar |>
+    group_by(country) |> 
+    summarise(Unmatched = sum(fish_unmatched),
+              Matched = sum(fish_matched)) |> 
+    pivot_longer(
+        c(Unmatched, Matched),
+        names_to = "status",
+        values_to = "count") |> 
+    mutate(status = factor(status, levels = c("Unmatched", "Matched")))
+
+# Plot tracked vs untracked fishing vessel detections per country
+ggplot(counts_plot, aes(x = reorder(country, count, sum, decreasing = FALSE), y = count, fill = status)) + 
+  geom_col(position = "dodge") +
+  coord_flip() +
+  scale_fill_manual(values = c(Unmatched = "red", Matched = "cornflowerblue"), labels = c("Not publicly tracked", "Publicly tracked")) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(title = "Fishing vessel detections by country, 2017-2025", x = NULL, y = "SAR detections", fill = NULL)
+```
+
+#### Theorized Causal Relationships
+
+[insert DAG]
+
+### Methods 
+
+Predictor - country
+Response - dark fishing vessel proportion 
+
+A beta regression model was chosen to evaluate proportions. 
+
+$H_0: \beta_j = 0$
+
+$H_A: \beta_j \not= 0$
+
+```{r}
+#| code-fold: true
+
 # Set USA as the reference country so each country coefficient will compare against the USA
 sar$iso <- relevel(factor(sar$iso), ref = "USA")
 
@@ -99,17 +126,20 @@ exp(cbind(OR = coef(dark_vessel_beta)))
 
 #### Limitations
 This analysis relies on the assumptions and limitations of the Paolo et al 2024 study. 
+We do not account for: 
+AIS coverage increases (mediator)
+Satellite coverage, which may not be equal across all countries and does not sample most of the open ocean. There was also a Sentinel-1B failure in December 2021. (not a confounder but might impact the response variable, the proportion of dark vessels)
+Impact of COVID-19 on all worldwide fishing (potential confounder)
+Small vessel fleets, as SAR does not capture vessels under 15m (mediator)
 
 ### Results
-
+Interpretation
 
 ### Discussion
-Many of these countries have little to no AIS requirements, which explains the high proportion of dark vessels. 
 
-Caveat the US uses VMS to track its vessels, it's just not public and therefore not transparent 
+Differences in country-level AIS requirements may explain the high proportion of dark vessels.
 
-US only requires AIS for vessels 65 ft and longer, and only requires it to be used within 12nm of shore. https://usa.oceana.org/reports/transparency-at-sea-the-u-s-lags-behind/
-
+Caveat - the US uses VMS to track its vessels, it's just not public and therefore not transparent. US only requires AIS for vessels 65 ft and longer, and only requires it to be used within 12nm of shore. https://usa.oceana.org/reports/transparency-at-sea-the-u-s-lags-behind/
 
 Further research into *why* some countries have such different proportions of dark fishing vessels would be an interesting next step. 
 
@@ -117,27 +147,9 @@ Further research into *why* some countries have such different proportions of da
 * Determine the rate of AIS adoption by country and add this into the model to account for additional variation 
 * Conduct an interrupted time series study to investigate the impact of COVID on dark fishing vessel proportions by country, as this is a potential confounder 
 
-### Rubric
 
-#### Question and data (15%)
-- [ ] The blog post provides context and background for the question
-- [ ] The data are explained using text and figures
-- [ ] The theorized causal relationships are described with a DAG
 
-#### Statistical model (35%)
+# Questions for feedback:
+* I'm struggling to interpret the beta regression results and am worried I'm not asking the right question or need more variables. Ideally I'd like to find a way to include AIS regulations per country in some way, but not sure how to represent that (or if I even have time to locate that information, streamline it, and add it in at this point). However, AIS adoption/regulations seem to be a mediator and not a confounder, so should it be ultimately left out? 
 
-- [ ] The statistical model is explained conceptually and using formal statistical notation
-- [ ] The choice of model is justified based on the characteristics of the data and model assumptions
-- [ ] Potential limitations of the model and data are considered
-
-#### Inference (35%)
-
-- [ ] Hypotheses are stated in plain language and with visualizations
-- [ ] Model estimates are presented with appropriate uncertainty
-- [ ] A hypothesis is tested and the evidence is interpreted
-
-#### Professionalism (15%)
-
-- [ ] The overall appearance of the blog post (e.g., figures, code outputs) is portfolio-quality
-- [ ] The writing is comprehensible to a technical audience
-- [ ] The project repository is well-organized and appropriately documented
+* The rubric says "Hypotheses are stated in plain language and with visualizations" - what do you mean by visualizations here? 
