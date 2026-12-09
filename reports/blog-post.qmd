@@ -5,17 +5,13 @@ date: "2026-12-11"
 format: html
 ---
 
-<p align="center">
-  <img src="fishing-effort-analysis/images/northeast-fishing-boats.jpg" width="600" alt="Northeast fishing boats">
-  <br>
-  <a href="https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018">NOAA Fisheries</a>
-</p>
+![[NOAA Fisheries](https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018)](../images/northeast-fishing-boats.jpg){width=600 fig-align="center" fig-alt="Northeast fishing boats"}
 
 ### Background
 
 How much do we really know about human activity at sea? Despite rapidly accelerating technology and tracking capabilities, it seems the answer is still "not much." A 2024 study by Paolo et al. found that about 75% of the world's industrial fishing vessels are not publicly tracked, with much of this untracked activity occurring in South Asia, Southeast Asia, and Africa.[^1] This is a statistic with concerning implications for the amount of illegal, unreported, and unregulated (IUU) fishing likely occurring at a global scale. 
 
-However, it is also important to note that just because a vessel is untracked doesn't necessarily mean that it is fishing illegally. Every country has different requirements for public tracking of its vessels, with some known for having relatively great coverage (such as the European Union), some known for having relatively weak coverage (such as the United States)[^2]. This begs the question, where does the United States stand when it comes to fishing transparency, especially when compared to major fishing nations with high rates of untracked activity? 
+However, it is also important to note that just because a vessel is untracked doesn't necessarily mean that it is fishing illegally. Every country has different requirements for public tracking of its vessels, with some known for having relatively great coverage (such as the European Union) and some known for having relatively weak coverage (such as the United States)[^2]. This begs the question, where does the United States stand when it comes to fishing transparency, especially when compared to major fishing nations with high rates of untracked activity? 
 
 Using Global Fishing Watch vessel detection data from 2017 to 2025[^3] and after accounting for year-to-year changes, this analysis asks how much the proportion of "dark" fishing vessels differs between the United States and nine of the world's most active fishing nations: China, Indonesia, India, Vietnam, Japan, North Korea, Thailand, South Korea, and Malaysia.
 
@@ -32,7 +28,7 @@ This question is relevant to the ongoing global investigation into the nature of
 [^4]: ​Wilcox, C., Mann, V., Cannard, T., Ford, J., Hoshino, E and Pascoe, S. 2021. A review of illegal, unreported and unregulated fishing issues and progress in the Asia-Pacific Fishery Commission region. Bangkok and Hobart, FAO.​ [https://doi.org/10.4060/cb2640en](https://doi.org/10.4060/cb2640en)
 
 ### Data
-SAR satellite detections of publicly tracked and non-publicly tracked vessels classified as "likely fishing" between 2017 and 2025 was retrieved from [Global Fishing Watch](https://globalfishingwatch.org/our-apis/) using the 4Wings API. Global Fishing Watch obtains SAR imagery from the [Copernicus Sentinel-1 mission of the European Space Agency (ESA)](https://sentinel.esa.int/web/sentinel/), and AIS data (used to match SAR detections with known vessel locations) from satellite providers ORBCOMM and Spire. 
+SAR detections of publicly tracked and non-publicly tracked vessels classified as "likely fishing" between 2017 and 2025 was retrieved from [Global Fishing Watch](https://globalfishingwatch.org/our-apis/) using their 4Wings API. Global Fishing Watch obtains SAR imagery from the [Copernicus Sentinel-1 mission of the European Space Agency (ESA)](https://sentinel.esa.int/web/sentinel/), and AIS data (used to match SAR detections with known vessel locations) from satellite providers ORBCOMM and Spire. 
 
 Raw counts were retrieved using the 4Wings API, with each row containing a country ID (a four-digit integer, `id`), a year (`year`), counts of fishing vessels with a known location (matched with AIS and therefore publicly tracked,  `fish_matched`), and counts of fishing vessles without a known location (not matched with an AIS location and therefore not publicly tracked, `fish_unmatched`). Put simply, each row represents SAR vessel detections of one country's Exclusive Economic Zone (EEZ) for one year.
 
@@ -46,6 +42,7 @@ library(tidyverse)
 library(ggplot2)
 library(here)
 library(betareg)
+options(scipen=999)
 
 # Load clean data
 sar <- read.csv("/home/clorey/MEDS/eds222/fishing-effort-analysis/output/clean_data.csv")
@@ -114,6 +111,8 @@ $H_A: \beta_j \not= 0$
 # Set USA as the reference country so each country coefficient will compare against the USA
 sar$iso <- relevel(factor(sar$iso), ref = "USA")
 
+sar <- sar |> arrange(year)
+
 # Fit beta regression to look at proportions
 dark_vessel_beta <- betareg(dark_vessel_prop ~ iso + factor(year), data = sar)
 summary(dark_vessel_beta)
@@ -121,16 +120,37 @@ summary(dark_vessel_beta)
 # Convert to odds ratios 
 exp(cbind(OR = coef(dark_vessel_beta)))
 
-# Odds are hard to think about, use predictions instead - how to do this?
+# Odds are hard to think about, use predictions instead - how to do this? Without a continuous numeric predictor, how can I understand the reference level so I can contextualize the influence of the predictors as multipliers? Could potentially predict proportion in 2017? 
+
+```
+
+
+
+```{r}
+predict_grid_2026 <- tibble(
+  iso = unique(sar$iso),
+  year = 2026
+)
+
+# The below only works if I don't factor year 
+predict_grid_2026$proportion_estimate <- predict(
+  dark_vessel_beta,
+  newdata = predict_grid_2026,
+  type = 'response'
+  )
+
+# Auto correlation function 
+acf(sar$dark_vessel_prop)
 ```
 
 #### Limitations
 This analysis relies on the assumptions and limitations of the Paolo et al 2024 study. 
 We do not account for: 
-AIS coverage increases (mediator)
-Satellite coverage, which may not be equal across all countries and does not sample most of the open ocean. There was also a Sentinel-1B failure in December 2021. (not a confounder but might impact the response variable, the proportion of dark vessels)
-Impact of COVID-19 on all worldwide fishing (potential confounder)
-Small vessel fleets, as SAR does not capture vessels under 15m (mediator)
+* AIS coverage increases (mediator)
+* Satellite coverage, which may not be equal across all countries and does not sample most of the open ocean. There was also a Sentinel-1B failure in December 2021. (not a confounder but might impact the response variable, the proportion of dark vessels)
+* Impact of COVID-19 on all worldwide fishing (potential confounder)
+* Small vessel fleets, as SAR does not capture vessels under 15m (mediator)
+* ACF
 
 ### Results
 Interpretation
