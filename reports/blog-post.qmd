@@ -48,7 +48,7 @@ library(here)
 library(betareg)
 
 # Load clean data
-sar <- read.csv(here("fishing-effort-analysis", "output", "clean_data.csv"))
+sar <- read.csv("/home/clorey/MEDS/eds222/fishing-effort-analysis/output/clean_data.csv")
 
 # Add country names for plotting
 country_names <- c(CHN = "China", IDN = "Indonesia", IND = "India", VNM = "Vietnam", 
