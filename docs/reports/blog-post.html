@@ -9,7 +9,7 @@
 <meta name="author" content="Courtney Lorey, Bren School of Environmental Science &amp; Management, University of California, Santa Barbara">
 <meta name="dcterms.date" content="2026-12-11">
 
-<title>Catchy Title Pending</title>
+<title>Investigating the occurrence of dark fishing vessels in the world’s most active fishing countries</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -28,6 +28,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -43,6 +78,35 @@ ul.task-list li input[type="checkbox"] {
 <link href="blog-post_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="blog-post_files/libs/bootstrap/bootstrap-9dd7721550c253e6efb7c8fb0926b766.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -54,7 +118,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Catchy Title Pending</h1>
+<h1 class="title">Investigating the occurrence of dark fishing vessels in the world’s most active fishing countries</h1>
 </div>
 
 
@@ -83,63 +147,220 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>[image]</p>
+<p align="center">
+<img src="fishing-effort-analysis/images/northeast-fishing-boats.jpg" width="600" alt="Northeast fishing boats"> <br> <a href="https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018">NOAA Fisheries</a>
+</p>
 <section id="background" class="level3">
 <h3 class="anchored" data-anchor-id="background">Background</h3>
+<p>How much do we really know about human activity at sea? Despite rapidly accelerating technology and tracking capabilities, it seems the answer is still “not much.” A 2024 study by Paolo et al.&nbsp;found that about 75% of the world’s industrial fishing vessels are not publicly tracked, with much of this untracked activity occurring in South Asia, Southeast Asia, and Africa.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> This is a statistic with concerning implications for the amount of illegal, unreported, and unregulated (IUU) fishing likely occurring at a global scale.</p>
+<p>However, it is also important to note that just because a vessel is untracked doesn’t necessarily mean that it is fishing illegally. Every country has different requirements for public tracking of its vessels, with some known for having relatively great coverage (such as the European Union), some known for having relatively weak coverage (such as the United States)<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>. This begs the question, where does the United States stand when it comes to fishing transparency, especially when compared to major fishing nations with high rates of untracked activity?</p>
+<p>Using Global Fishing Watch vessel detection data from 2017 to 2025<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> and after accounting for year-to-year changes, this analysis asks how much the proportion of “dark” fishing vessels differs between the United States and nine of the world’s most active fishing nations:&nbsp;China, Indonesia, India, Vietnam, Japan, North Korea, Thailand, South Korea, and Malaysia.</p>
+<p><strong>Dark fishing vessels</strong> are defined here as vessels detected by synthetic-aperture radar (SAR) and classified as “likely fishing” per the Paolo et al.&nbsp;(2024) neural-net classification approach that <strong>do not</strong> broadcast AIS positioning and are therefore not publicly tracked.</p>
+<p>This question is relevant to the ongoing global investigation into the nature of IUU fishing, which continues to pose a threat to livelihoods, food security, fishery-dependent economies, and the environment.<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a> It also builds off Paolo et al.&nbsp;(2024), which looked at SAR detections of dark vessels from 2017-2021.<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a> This analysis looks at the full range of available SAR data from 2017 to 2025 and reveals interesting new trends that have occurred since the publication of Paolo et al.&nbsp;By looking at dark fishing vessel proportions across these nations in comparison to the United States, we can gain insight into where the US fishing transparency stands in relation to other major fishing countries.</p>
 </section>
 <section id="data" class="level3">
 <h3 class="anchored" data-anchor-id="data">Data</h3>
+<p>SAR satellite detections of publicly tracked and non-publicly tracked vessels classified as “likely fishing” between 2017 and 2025 was retrieved from <a href="https://globalfishingwatch.org/our-apis/">Global Fishing Watch</a> using the 4Wings API. Global Fishing Watch obtains SAR imagery from the <a href="https://sentinel.esa.int/web/sentinel/">Copernicus Sentinel-1 mission of the European Space Agency (ESA)</a>, and AIS data (used to match SAR detections with known vessel locations) from satellite providers ORBCOMM and Spire.</p>
+<p>Raw counts were retrieved using the 4Wings API, with each row containing a country ID (a four-digit integer, <code>id</code>), a year (<code>year</code>), counts of fishing vessels with a known location (matched with AIS and therefore publicly tracked, <code>fish_matched</code>), and counts of fishing vessles without a known location (not matched with an AIS location and therefore not publicly tracked, <code>fish_unmatched</code>). Put simply, each row represents SAR vessel detections of one country’s Exclusive Economic Zone (EEZ) for one year.</p>
+<p>Raw data was joined with a subset of EEZs (retrieved with the GFW Context Layers API and filtered to EEZs of interest), grouped and summarized by country (ISO 3166-1 alpha-3) and year, and mutated to include a column <code>dark_vessel_prop</code> with the proportion of unmatched vessels for each row.</p>
+<div class="cell">
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.1     ✔ readr     2.2.0
+✔ forcats   1.0.1     ✔ stringr   1.6.0
+✔ ggplot2   4.0.4     ✔ tibble    3.3.1
+✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+✔ purrr     1.2.2     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors
+here() starts at /home/clorey/MEDS/eds222/fishing-effort-analysis</code></pre>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot dark fishing vessel proportions</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(sar, <span class="fu">aes</span>(<span class="at">x =</span> year, <span class="at">y =</span> dark_vessel_prop, <span class="at">color =</span> country)) <span class="sc">+</span> </span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylim</span>(<span class="dv">0</span>, <span class="dv">1</span>) <span class="sc">+</span> </span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Dark fishing vessel proportions (2017-2025)"</span>, <span class="at">color =</span> <span class="st">"Country"</span>) <span class="sc">+</span> </span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xlab</span>(<span class="st">"Year"</span>) <span class="sc">+</span> </span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylab</span>(<span class="st">"Proportion of dark fishing vessels"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="blog-post_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Prepare data for plotting</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>counts_plot <span class="ot">&lt;-</span> sar <span class="sc">|&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(country) <span class="sc">|&gt;</span> </span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">Unmatched =</span> <span class="fu">sum</span>(fish_unmatched),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>              <span class="at">Matched =</span> <span class="fu">sum</span>(fish_matched)) <span class="sc">|&gt;</span> </span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pivot_longer</span>(</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">c</span>(Unmatched, Matched),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">names_to =</span> <span class="st">"status"</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="at">values_to =</span> <span class="st">"count"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">status =</span> <span class="fu">factor</span>(status, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Unmatched"</span>, <span class="st">"Matched"</span>)))</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot tracked vs untracked fishing vessel detections per country</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(counts_plot, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">reorder</span>(country, count, sum, <span class="at">decreasing =</span> <span class="cn">FALSE</span>), <span class="at">y =</span> count, <span class="at">fill =</span> status)) <span class="sc">+</span> </span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">position =</span> <span class="st">"dodge"</span>) <span class="sc">+</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Unmatched =</span> <span class="st">"red"</span>, <span class="at">Matched =</span> <span class="st">"cornflowerblue"</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Not publicly tracked"</span>, <span class="st">"Publicly tracked"</span>)) <span class="sc">+</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span>comma) <span class="sc">+</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Fishing vessel detections by country, 2017-2025"</span>, <span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"SAR detections"</span>, <span class="at">fill =</span> <span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="blog-post_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<section id="theorized-causal-relationships" class="level4">
+<h4 class="anchored" data-anchor-id="theorized-causal-relationships">Theorized Causal Relationships</h4>
+<p>[insert DAG]</p>
+</section>
 </section>
 <section id="methods" class="level3">
 <h3 class="anchored" data-anchor-id="methods">Methods</h3>
+<p>Predictor - country Response - dark fishing vessel proportion</p>
+<p>A beta regression model was chosen to evaluate proportions.</p>
+<p><span class="math inline">\(H_0: \beta_j = 0\)</span></p>
+<p><span class="math inline">\(H_A: \beta_j \not= 0\)</span></p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Set USA as the reference country so each country coefficient will compare against the USA</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>sar<span class="sc">$</span>iso <span class="ot">&lt;-</span> <span class="fu">relevel</span>(<span class="fu">factor</span>(sar<span class="sc">$</span>iso), <span class="at">ref =</span> <span class="st">"USA"</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit beta regression to look at proportions</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>dark_vessel_beta <span class="ot">&lt;-</span> <span class="fu">betareg</span>(dark_vessel_prop <span class="sc">~</span> iso <span class="sc">+</span> <span class="fu">factor</span>(year), <span class="at">data =</span> sar)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(dark_vessel_beta)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+betareg(formula = dark_vessel_prop ~ iso + factor(year), data = sar)
+
+Quantile residuals:
+    Min      1Q  Median      3Q     Max 
+-3.3253 -0.3793  0.0374  0.6310  2.7286 
+
+Coefficients (mean model with logit link):
+                 Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)        2.0361     0.1733  11.748  &lt; 2e-16 ***
+isoCHN            -0.8150     0.1337  -6.095 1.10e-09 ***
+isoIDN             1.3713     0.1763   7.780 7.24e-15 ***
+isoIND             2.3662     0.2299  10.292  &lt; 2e-16 ***
+isoJPN             0.6801     0.1532   4.439 9.02e-06 ***
+isoKOR            -0.9575     0.1335  -7.174 7.27e-13 ***
+isoMYS             1.1279     0.1668   6.760 1.38e-11 ***
+isoPRK             3.3757     0.2980  11.329  &lt; 2e-16 ***
+isoTHA             1.8000     0.1965   9.162  &lt; 2e-16 ***
+isoVNM             1.0318     0.1635   6.309 2.80e-10 ***
+factor(year)2018  -0.1444     0.2021  -0.715 0.474725    
+factor(year)2019  -0.3503     0.1969  -1.779 0.075164 .  
+factor(year)2020  -0.4726     0.1942  -2.434 0.014932 *  
+factor(year)2021  -0.6656     0.1904  -3.495 0.000473 ***
+factor(year)2022  -1.2648     0.1822  -6.943 3.84e-12 ***
+factor(year)2023  -1.5025     0.1801  -8.343  &lt; 2e-16 ***
+factor(year)2024  -1.7369     0.1785  -9.728  &lt; 2e-16 ***
+factor(year)2025  -1.8494     0.1780 -10.391  &lt; 2e-16 ***
+
+Phi coefficients (precision model with identity link):
+      Estimate Std. Error z value Pr(&gt;|z|)    
+(phi)   62.030      9.414   6.589 4.43e-11 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1 
+
+Type of estimator: ML (maximum likelihood)
+Log-likelihood: 186.9 on 19 Df
+Pseudo R-squared: 0.9168
+Number of iterations: 39 (BFGS) + 2 (Fisher scoring) </code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert to odds ratios </span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">cbind</span>(<span class="at">OR =</span> <span class="fu">coef</span>(dark_vessel_beta)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                           OR
+(Intercept)      7.660812e+00
+isoCHN           4.426334e-01
+isoIDN           3.940443e+00
+isoIND           1.065666e+01
+isoJPN           1.974018e+00
+isoKOR           3.838626e-01
+isoMYS           3.089224e+00
+isoPRK           2.924591e+01
+isoTHA           6.049840e+00
+isoVNM           2.806086e+00
+factor(year)2018 8.655129e-01
+factor(year)2019 7.044425e-01
+factor(year)2020 6.233600e-01
+factor(year)2021 5.139781e-01
+factor(year)2022 2.823088e-01
+factor(year)2023 2.225833e-01
+factor(year)2024 1.760621e-01
+factor(year)2025 1.573271e-01
+(phi)            8.698420e+26</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Odds are hard to think about, use predictions instead - how to do this?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="limitations" class="level4">
+<h4 class="anchored" data-anchor-id="limitations">Limitations</h4>
+<p>This analysis relies on the assumptions and limitations of the Paolo et al 2024 study. We do not account for: AIS coverage increases (mediator) Satellite coverage, which may not be equal across all countries and does not sample most of the open ocean. There was also a Sentinel-1B failure in December 2021. (not a confounder but might impact the response variable, the proportion of dark vessels) Impact of COVID-19 on all worldwide fishing (potential confounder) Small vessel fleets, as SAR does not capture vessels under 15m (mediator)</p>
+</section>
 </section>
 <section id="results" class="level3">
 <h3 class="anchored" data-anchor-id="results">Results</h3>
+<p>Interpretation</p>
 </section>
 <section id="discussion" class="level3">
 <h3 class="anchored" data-anchor-id="discussion">Discussion</h3>
-</section>
-<section id="rubric-to-be-deleted" class="level3">
-<h3 class="anchored" data-anchor-id="rubric-to-be-deleted">Rubric (to be deleted)</h3>
-<section id="question-and-data-15" class="level4">
-<h4 class="anchored" data-anchor-id="question-and-data-15">Question and data (15%)</h4>
-<ul class="task-list">
-<li><label><input type="checkbox">The blog post provides context and background for the question</label></li>
-<li><label><input type="checkbox">The data are explained using text and figures</label></li>
-<li><label><input type="checkbox">The theorized causal relationships are described with a DAG</label></li>
+<p>Differences in country-level AIS requirements may explain the high proportion of dark vessels.</p>
+<p>Caveat - the US uses VMS to track its vessels, it’s just not public and therefore not transparent. US only requires AIS for vessels 65 ft and longer, and only requires it to be used within 12nm of shore. https://usa.oceana.org/reports/transparency-at-sea-the-u-s-lags-behind/</p>
+<p>Further research into <em>why</em> some countries have such different proportions of dark fishing vessels would be an interesting next step.</p>
+<ul>
+<li>Add country-level AIS requirements to the into the model</li>
+<li>Determine the rate of AIS adoption by country and add this into the model to account for additional variation</li>
+<li>Conduct an interrupted time series study to investigate the impact of COVID on dark fishing vessel proportions by country, as this is a potential confounder</li>
 </ul>
 </section>
-<section id="statistical-model-35" class="level4">
-<h4 class="anchored" data-anchor-id="statistical-model-35">Statistical model (35%)</h4>
-<ul class="task-list">
-<li><label><input type="checkbox">The statistical model is explained conceptually and using formal statistical notation</label></li>
-<li><label><input type="checkbox">The choice of model is justified based on the characteristics of the data and model assumptions</label></li>
-<li><label><input type="checkbox">Potential limitations of the model and data are considered</label></li>
+<section id="questions-for-feedback" class="level1">
+<h1>Questions for feedback:</h1>
+<ul>
+<li><p>I’m struggling to interpret the beta regression results and am worried I’m not asking the right question or need more variables. Ideally I’d like to find a way to include AIS regulations per country in some way, but not sure how to represent that (or if I even have time to locate that information, streamline it, and add it in at this point). However, AIS adoption/regulations seem to be a mediator and not a confounder, so should it be ultimately left out?</p></li>
+<li><p>The rubric says “Hypotheses are stated in plain language and with visualizations” - what do you mean by visualizations here?</p></li>
 </ul>
-</section>
-<section id="inference-35" class="level4">
-<h4 class="anchored" data-anchor-id="inference-35">Inference (35%)</h4>
-<ul class="task-list">
-<li><label><input type="checkbox">Hypotheses are stated in plain language and with visualizations</label></li>
-<li><label><input type="checkbox">Model estimates are presented with appropriate uncertainty</label></li>
-<li><label><input type="checkbox">A hypothesis is tested and the evidence is interpreted</label></li>
-</ul>
-</section>
-<section id="professionalism-15" class="level4">
-<h4 class="anchored" data-anchor-id="professionalism-15">Professionalism (15%)</h4>
-<ul class="task-list">
-<li><label><input type="checkbox">The overall appearance of the blog post (e.g., figures, code outputs) is portfolio-quality</label></li>
-<li><label><input type="checkbox">The writing is comprehensible to a technical audience</label></li>
-<li><label><input type="checkbox">The project repository is well-organized and appropriately documented</label></li>
-</ul>
-</section>
-<section id="questions-for-feedback" class="level4">
-<h4 class="anchored" data-anchor-id="questions-for-feedback">Questions for feedback</h4>
-<p>Should the final blog post display any code or no? How can we eventually link this to our personal websites?</p>
-</section>
 </section>
 
-</main>
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>Paolo, Fernando S., David Kroodsma, Jennifer Raynor, et al.&nbsp;“Satellite Mapping Reveals Extensive Industrial Activity at Sea.” Nature 625, no. 7993 (2024): 85–91. <a href="https://doi.org/10.1038/s41586-023-06825-8">https://doi.org/10.1038/s41586-023-06825-8</a>.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>https://usa.oceana.org/wp-content/uploads/sites/4/Transparency-at-Sea-The-U.S.-Lags-Behind-w-DOI86.pdf<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>Global Fishing Watch. 2026, updated daily. 4Wings API v3, 2017-2025. Data set accessed 2026-12-05 at <a href="https://globalfishingwatch.org/our-apis/">https://globalfishingwatch.org/our-apis/</a>. 4Wings API v3 documentation accessed via <a href="https://globalfishingwatch.org/our-apis/documentation/docs/v3/4wings">https://globalfishingwatch.org/our-apis/documentation/docs/v3/4wings</a>.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>​Wilcox, C., Mann, V., Cannard, T., Ford, J., Hoshino, E and Pascoe, S. 2021. A review of illegal, unreported and unregulated fishing issues and progress in the Asia-Pacific Fishery Commission region. Bangkok and Hobart, FAO.​ <a href="https://doi.org/10.4060/cb2640en">https://doi.org/10.4060/cb2640en</a><a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>Paolo, Fernando S., David Kroodsma, Jennifer Raynor, et al.&nbsp;“Satellite Mapping Reveals Extensive Industrial Activity at Sea.” Nature 625, no. 7993 (2024): 85–91. <a href="https://doi.org/10.1038/s41586-023-06825-8">https://doi.org/10.1038/s41586-023-06825-8</a>.<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main>
 <!-- /main column -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
