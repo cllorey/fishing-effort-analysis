@@ -11,13 +11,13 @@ format: html
 
 How much do we really know about human activity at sea? Despite rapidly accelerating technology and tracking capabilities, it seems the answer is still "not much." A 2024 study by Paolo et al. found that about 75% of the world's industrial fishing vessels are not publicly tracked, with much of this untracked activity occurring in South Asia, Southeast Asia, and Africa.[^1] This is a statistic with concerning implications for the amount of illegal, unreported, and unregulated (IUU) fishing likely occurring at a global scale. 
 
-However, it is also important to note that just because a vessel is untracked doesn't necessarily mean that it is fishing illegally. Every country has different requirements for public tracking of its vessels, with some known for having relatively great coverage (such as the European Union) and some known for having relatively weak coverage (such as the United States)[^2]. This begs the question, where does the United States stand when it comes to fishing transparency, especially when compared to major fishing nations with high rates of untracked activity? 
+However, it is also important to note that an untracked vessel isn't necessarily fishing illegally. Every country has different requirements for public tracking of its vessels, with some known for having relatively great coverage (such as the European Union) and some known for having relatively weak coverage (such as the United States)[^2]. This begs the question, where does the United States stand when it comes to fishing transparency, especially when compared to major fishing nations with high rates of untracked activity? 
 
 Using Global Fishing Watch vessel detection data from 2017 to 2025[^3] and after accounting for year-to-year changes, this analysis asks how much the proportion of "dark" fishing vessels differs between the United States and nine of the world's most active fishing nations: China, Indonesia, India, Vietnam, Japan, North Korea, Thailand, South Korea, and Malaysia.
 
 **Dark fishing vessels** are defined here as vessels detected by synthetic-aperture radar (SAR) and classified as "likely fishing" per the Paolo et al. (2024) neural-net classification approach that **do not** broadcast AIS positioning and are therefore not publicly tracked. 
 
-This question is relevant to the ongoing global investigation into the nature of IUU fishing, which continues to pose a threat to livelihoods, food security, fishery-dependent economies, and the environment.[^4] It also builds off Paolo et al. (2024), which looked at SAR detections of dark vessels from 2017-2021.[^1] This analysis looks at the full range of available SAR data from 2017 to 2025 and reveals interesting new trends that have occurred since the publication of Paolo et al. By looking at dark fishing vessel proportions across these nations in comparison to the United States, we can gain insight into where the US fishing transparency stands in relation to other major fishing countries.
+This question is relevant to the ongoing global investigation into the nature of IUU fishing, which continues to pose a threat to livelihoods, food security, fishery-dependent economies, and the environment.[^4] It also builds off Paolo et al. (2024), which looked at SAR detections of dark vessels from 2017-2021.[^1] This analysis looks at the full range of available SAR data from 2017 to 2025 and reveals interesting new trends that have occurred since the publication of Paolo et al. By looking at dark fishing vessel proportions across these nations in comparison to the United States, we can gain insight into where the US fishing transparency stands in relation to other major fishing countries, and how this has changed through time. 
 
 [^1]: Paolo, Fernando S., David Kroodsma, Jennifer Raynor, et al. “Satellite Mapping Reveals Extensive Industrial Activity at Sea.” Nature 625, no. 7993 (2024): 85–91. [https://doi.org/10.1038/s41586-023-06825-8](https://doi.org/10.1038/s41586-023-06825-8).
 
@@ -67,6 +67,8 @@ ggplot(sar, aes(x = year, y = dark_vessel_prop, color = country)) +
   ylab("Proportion of dark fishing vessels")
 ```
 
+[figure description]
+
 ```{r}
 #| code-fold: true
 
@@ -89,6 +91,8 @@ ggplot(counts_plot, aes(x = reorder(country, count, sum, decreasing = FALSE), y 
   scale_y_continuous(labels = scales::comma) +
   labs(title = "Fishing vessel detections by country, 2017-2025", x = NULL, y = "SAR detections", fill = NULL)
 ```
+
+[figure description]
 
 #### Theorized Causal Relationships
 
