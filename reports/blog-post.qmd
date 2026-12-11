@@ -40,6 +40,8 @@ Raw SAR vessel counts were retrieved using the 4Wings API, with each row contain
 
 Raw data was joined with a subset of EEZs (retrieved with the GFW Context Layers API and filtered to EEZs of interest), grouped and summarized by country (ISO 3166-1 alpha-3) and year, and mutated to include a column `dark_vessel_prop` with the proportion of unmatched vessels for each row.
 
+[MORE ON DATA - WGI, vessel density, GDP]
+
 ```{r}
 #| echo: false
 
@@ -47,7 +49,6 @@ Raw data was joined with a subset of EEZs (retrieved with the GFW Context Layers
 library(tidyverse)
 library(ggplot2)
 library(here)
-library(betareg)
 options(scipen=999)
 
 # Load data
@@ -109,9 +110,12 @@ These counts are detections summed across 9 years, not unique vessels (the same 
 
 [DAG description/explanation of variables and theorized relationships]
 
-Predictor - WGI government effectiveness 
+Explanatory - WGI government effectiveness 
 Response - Dark fishing vessel prevalence
 
+Additional predictors
+* Vessel density
+* GDP per capita
 
 ### Methods 
 
@@ -133,19 +137,24 @@ proxy for economic health / technological capacity
 
 ```{r}
 # Plot GDP
-hist(model_data$gdp_mean)
-hist(model_data$log_gdp)
-
+par(mfrow = c(1, 2))
+hist(model_data$gdp_mean, main = "Average GDP", xlab = "Values", col = "cornflowerblue")
+hist(model_data$log_gdp, main = "Log of Average GDP", xlab = "Values", col = "lightgreen")
+par(mfrow = c(1, 1))
+```
+```{r}
 # Plot vessel density 
-hist(model_data$density)
-hist(model_data$log_density)
-
+par(mfrow = c(1, 2))
+hist(model_data$density, main = "Vessel Density (2025)", xlab = "Values", col = "cornflowerblue")
+hist(model_data$log_density, main = "Log of Vessel Density (2025)", xlab = "Values", col = "lightgreen")
+par(mfrow = c(1, 1))
+```
+```{r}
 # Plot WGI
-hist(model_data$wgi)
+hist(model_data$wgi, main = "Government Effectiveness (WGI, 2017-2025 average)", xlab = "Values", col = "cornflowerblue" )
 ```
 
 GDP per capita and vessel density are both heavily right skewed (with some countries having extremely high values compared to the rest). To account for this, we will use the log-transformed values of GDP and density in our model. 
-
 
 Contested areas excluded (any joint/disputed claims, GIB, ESH)
 PRK, TWN, ERI missing GDP
@@ -155,7 +164,6 @@ Is there a relationship between government effectiveness and the proportion of d
 
 ```{r}
 # Plot dark fishing vessel proportions vs. wgi (hypothesis)
-
 ggplot(model_data, aes(x = wgi, y = dark_vessel_prop)) +
   geom_point(alpha = 0.6) + 
   ylim(0, 1) + 
@@ -167,13 +175,15 @@ ggplot(model_data, aes(x = wgi, y = dark_vessel_prop)) +
 
 ```
 
-A binomial logistic regression model was chosen to evaluate the relationship between dark vessel prevalence (using count data) and government effectiveness. 
+A binomial logistic regression model was chosen to evaluate the relationship between the proportion of dark vessels (using count data) and government effectiveness. 
 
-$H_0:$ Government effectiveneess is not associated with the likelihood of a fishing vessel being untracked by AIS, after accounting for vessel density and GDP per capita. 
+***This is also a good model because it accounts for vastly different vessel counts between countries 
+
+$H_0:$ Government effectiveness is not associated with the odds of a fishing vessel being untracked by AIS, after accounting for vessel density and GDP per capita. 
 
 $H_0: \beta_{wgi} = 0$ 
 
-$H_A:$ Government effectiveness is associated with the likelihood of a fishing vessel being untracked by AIS, after accounting for vessel density and GDP per capita. 
+$H_A:$ Government effectiveness is associated with the odds of a fishing vessel being untracked by AIS, after accounting for vessel density and GDP per capita. 
 
 $H_A: \beta_{wgi} \not= 0$
 
@@ -188,17 +198,18 @@ Our first model looks at the relationship between government effectiveness and d
 model_1 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi, family=binomial(link='logit'), data = model_data) 
 summary(model_1)
 
+# Check for overdispersion with Pearson chi-squared dispersion ratio
+sum(residuals(model_1, type = "pearson")^2) / df.residual(model_1)
+
 # Convert to odds ratios 
-exp(coef(model_2))
+exp(coef(model_1))
 
 # Confidence intervals
 exp(confint(model_1))
-
-# Check for overdispersion with Pearson chi-squared dispersion ratio
-model_1_disp <- sum(residuals(model_1, type = "pearson")^2) / df.residual(model_1)
 ```
 
 Dispersion interp - approx 1 is consistent with binomial assumption, substantially greater than one = overdispersion 
+Freakishly overdispersed 
 
 #### Model 2 
 Model 2 looks at the relationship between government effectiveness and dark vessels after accounting for vessel density (as a proxy for AIS reception quality). 
@@ -210,16 +221,17 @@ Model 2 looks at the relationship between government effectiveness and dark vess
 model_2 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi + log_density, family=binomial(link='logit'), data = model_data) 
 summary(model_2)
 
+# Check for overdispersion with Pearson chi-squared dispersion ratio
+sum(residuals(model_2, type = "pearson")^2) / df.residual(model_2)
+
 # Convert to odds ratios 
 exp(coef(model_2))
 
 # Confidence intervals
 exp(confint(model_2))
-
-# Check for overdispersion with Pearson chi-squared dispersion ratio
-model_2_disp <- sum(residuals(model_2, type = "pearson")^2) / df.residual(model_2)
 ```
 
+Still freakishly overdispersed but slightly less than model 1 
 
 #### Model 3
 Model 3 looks at the relationship between government effectiveness and dark vessels after accounting for vessel density (as a proxy for AIS reception quality) and GDP per capita.
@@ -231,17 +243,22 @@ Model 3 looks at the relationship between government effectiveness and dark vess
 model_3 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi + log_density + log_gdp, family=binomial(link='logit'), data = model_data) 
 summary(model_3)
 
+# Check for overdispersion with Pearson chi-squared dispersion ratio
+sum(residuals(model_3, type = "pearson")^2) / df.residual(model_3)
+
 # Convert to odds ratios 
 exp(coef(model_3))
 
 # Confidence intervals
-exp(confint(model_2))
-
-# Check for overdispersion with Pearson chi-squared dispersion ratio
-model_3_disp <- sum(residuals(model_3, type = "pearson")^2) / df.residual(model_3)
+exp(confint(model_3))
 ```
 
+
 NOTE: three countries w/o GDP excluded from this model, may impact results 
+Less overdispersed but still freakishly overdispersed 
+
+Results are unreliable 
+
 
 #### Correlation
 ```{r}
@@ -252,10 +269,12 @@ model_data |>
   select(wgi, density, gdp_mean) |> 
   cor(use = "complete.obs")
 ```
- 
+
 
 ### Results
 Interpretation
+
+All are incredibly overdispersed 
 
 Correlation - worth noting 0.70 correlation b/w average gdp and wgi, making it difficult to determine the independent association each predictor has with dark vessel prevalence. Coefficients should be interpreted with caution.
 
