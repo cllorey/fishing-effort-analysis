@@ -188,14 +188,30 @@ binomial model weights countries by their vessel counts
 
 $H_0:$ Government effectiveness is not associated with the odds of a fishing vessel being untracked by AIS, after accounting for vessel density and GDP per capita. 
 
-$H_0: \beta_{wgi} = 0$ 
+$$
+H_0: \beta_1 = 0 
+$$
+
 
 $H_A:$ Government effectiveness is associated with the odds of a fishing vessel being untracked by AIS, after accounting for vessel density and GDP per capita. 
 
-$H_A: \beta_{wgi} \not= 0$
+$$
+H_A: \beta_1 \neq 0
+$$
 
 #### Model 1: Unadjusted 
 Our first model looks at the unadjusted relationship between government effectiveness and dark vessels. 
+
+$$
+\begin{aligned}
+Y &\sim \text{Binomial}(n,\, p) \\
+\end{aligned}
+$$
+$$
+\begin{aligned}
+\text{logit}(p) = \beta_0 + \beta_1\,\text{WGI}
+\end{aligned}
+$$
 
 ```{r}
 #| code-fold: true
@@ -224,6 +240,17 @@ Freakishly overdispersed
 
 #### Model 2: Vessel density and GDP per capita 
 The second model tests the hypothesis: it looks at the relationship between government effectiveness and dark vessels after accounting for vessel density (as a proxy for AIS reception quality) and GDP per capita.
+
+$$
+\begin{aligned}
+Y &\sim \text{Binomial}(n,\, p) \\
+\end{aligned}
+$$
+$$
+\begin{aligned}
+\text{logit}(p) &= \beta_0 + \beta_1\,\text{WGI} + \beta_2 \log(\text{density}) + \beta_3 \log(\text{GDP})
+\end{aligned}
+$$
 
 ```{r}
 #| code-fold: true
