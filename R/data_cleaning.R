@@ -93,9 +93,6 @@ get_data(grid$id[1], grid$year[1], "false")
 # Apply function to retrieve unmatched (matched=false) fishing vessels per country and year
 grid$fish_unmatched <- mapply(get_data, grid$id, grid$year, "false")
 
-# SAVE CHECKPOINT
-write.csv(grid, "raw_counts_unmatchedONLY_all_countries.csv", row.names = FALSE)
-
 # Apply function to retrieve matched (matched=true) fishing vessels per country and year
 grid$fish_matched <- mapply(get_data, grid$id, grid$year, "true")
 
@@ -105,8 +102,8 @@ write.csv(grid, "raw_sar_counts_all_countries.csv", row.names = FALSE) # can be 
 # Join grid back to eez 
 sar_data <- full_join(grid, eez, by = "id")
 
-# Combine EEZs of the same country and add proportion of unmatched/matched (for plotting, not for statistical test) 
-country_year <- sar_data |> 
+# Combine EEZs of the same country and year and add proportion of unmatched/matched (for plotting, not for statistical test) 
+model_data <- sar_data |> 
   group_by(iso, year) |> 
   summarise(
     fish_unmatched = sum(fish_unmatched),
@@ -117,7 +114,7 @@ country_year <- sar_data |>
 # Each row now represents SAR vessel detections of one country's EEZ for one year 
 
 # Save output as clean data
-write.csv(country_year, "clean_data.csv", row.names = FALSE) # can be read in later as `df <- read.csv("clean_data.csv")`
+write.csv(country_year, "clean_sar_data.csv", row.names = FALSE) # can be read in later as `df <- read.csv("clean_data.csv")`
 
 
 
