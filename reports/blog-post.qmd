@@ -9,7 +9,7 @@ format: html
 
 ### Background
 
-How much do we really know about human activity at sea? Despite rapidly accelerating technology and tracking capabilities, it seems the answer is still "not much." A 2024 study by Paolo et al. found that about 75% of the world's industrial fishing vessels are not publicly tracked, with much of this untracked activity occurring in South Asia, Southeast Asia, and Africa.[^1] This is a statistic with concerning implications for the amount of illegal, unreported, and unregulated (IUU) fishing likely occurring at a global scale. 
+Despite rapidly accelerating technology and tracking capabilities, we still know relatively little about human activity at sea. A 2024 study by Paolo et al. found that about 75% of the world's industrial fishing vessels are not publicly tracked, with much of this untracked activity occurring in South Asia, Southeast Asia, and Africa.[^1] This is a statistic with concerning implications for the amount of illegal, unreported, and unregulated (IUU) fishing likely occurring at a global scale. 
 
 However, it is also important to note that an untracked vessel isn't necessarily fishing illegally. Every country has different requirements for public tracking of its vessels, with some known for having relatively great coverage (such as the European Union) and some known for having relatively weak coverage (such as the United States)[^2]. This begs the question, where does the United States stand when it comes to fishing transparency, especially when compared to major fishing nations with high rates of untracked activity? 
 
@@ -49,6 +49,7 @@ Raw data was joined with a subset of EEZs (retrieved with the GFW Context Layers
 library(tidyverse)
 library(ggplot2)
 library(here)
+library(broom)
 options(scipen=999)
 
 # Load data
@@ -136,13 +137,16 @@ proxy for economic health / technological capacity
 #### Visualizing predictor distributions 
 
 ```{r}
+#| code-fold: true
 # Plot GDP
 par(mfrow = c(1, 2))
 hist(model_data$gdp_mean, main = "Average GDP", xlab = "Values", col = "cornflowerblue")
 hist(model_data$log_gdp, main = "Log of Average GDP", xlab = "Values", col = "lightgreen")
 par(mfrow = c(1, 1))
 ```
+
 ```{r}
+#| code-fold: true
 # Plot vessel density 
 par(mfrow = c(1, 2))
 hist(model_data$density, main = "Vessel Density (2025)", xlab = "Values", col = "cornflowerblue")
@@ -150,6 +154,7 @@ hist(model_data$log_density, main = "Log of Vessel Density (2025)", xlab = "Valu
 par(mfrow = c(1, 1))
 ```
 ```{r}
+#| code-fold: true
 # Plot WGI
 hist(model_data$wgi, main = "Government Effectiveness (WGI, 2017-2025 average)", xlab = "Values", col = "cornflowerblue" )
 ```
@@ -163,6 +168,7 @@ Only using density from 2025, assume density has stayed relatively constant betw
 Is there a relationship between government effectiveness and the proportion of dark fishing vessels in a country's waters? 
 
 ```{r}
+#| code-fold: true
 # Plot dark fishing vessel proportions vs. wgi (hypothesis)
 ggplot(model_data, aes(x = wgi, y = dark_vessel_prop)) +
   geom_point(alpha = 0.6) + 
@@ -172,12 +178,13 @@ ggplot(model_data, aes(x = wgi, y = dark_vessel_prop)) +
     y = "Proportion of dark fishing vessels", 
     title = "Dark fishing vessel share vs. government effectiveness"
   )
-
 ```
 
 A binomial logistic regression model was chosen to evaluate the relationship between the proportion of dark vessels (using count data) and government effectiveness. 
 
 ***This is also a good model because it accounts for vastly different vessel counts between countries 
+
+binomial model weights countries by their vessel counts
 
 $H_0:$ Government effectiveness is not associated with the odds of a fishing vessel being untracked by AIS, after accounting for vessel density and GDP per capita. 
 
@@ -187,9 +194,8 @@ $H_A:$ Government effectiveness is associated with the odds of a fishing vessel 
 
 $H_A: \beta_{wgi} \not= 0$
 
-
-#### Model 1 
-Our first model looks at the relationship between government effectiveness and dark vessels. 
+#### Model 1: Unadjusted 
+Our first model looks at the unadjusted relationship between government effectiveness and dark vessels. 
 
 ```{r}
 #| code-fold: true
@@ -201,64 +207,59 @@ summary(model_1)
 # Check for overdispersion with Pearson chi-squared dispersion ratio
 sum(residuals(model_1, type = "pearson")^2) / df.residual(model_1)
 
-# Convert to odds ratios 
-exp(coef(model_1))
+# Correct for overdispersion with quasi-binomial
+model_1_quasi <- glm(cbind(fish_unmatched, fish_matched) ~ wgi, family=quasibinomial(link='logit'), data = model_data) 
+summary(model_1_quasi)
 
-# Confidence intervals
-exp(confint(model_1))
+# Odds ratios and confidence intervals
+exp(coef(model_1_quasi))   
+exp(confint.default(model_1_quasi))
 ```
+
+Correct for overdispersion with quasi-binomial 
 
 Dispersion interp - approx 1 is consistent with binomial assumption, substantially greater than one = overdispersion 
 Freakishly overdispersed 
 
-#### Model 2 
-Model 2 looks at the relationship between government effectiveness and dark vessels after accounting for vessel density (as a proxy for AIS reception quality). 
+
+#### Model 2: Vessel density and GDP per capita 
+The second model tests the hypothesis: it looks at the relationship between government effectiveness and dark vessels after accounting for vessel density (as a proxy for AIS reception quality) and GDP per capita.
 
 ```{r}
 #| code-fold: true
 
 # Model 2
-model_2 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi + log_density, family=binomial(link='logit'), data = model_data) 
+model_2 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi + log_density + log_gdp, family=binomial(link='logit'), data = model_data) 
 summary(model_2)
 
 # Check for overdispersion with Pearson chi-squared dispersion ratio
 sum(residuals(model_2, type = "pearson")^2) / df.residual(model_2)
 
-# Convert to odds ratios 
-exp(coef(model_2))
+# Correct for overdispersion with quasi-binomial
+model_2_quasi <- glm(cbind(fish_unmatched, fish_matched) ~ wgi + log_density + log_gdp, family=quasibinomial(link='logit'), data = model_data) 
+summary(model_2_quasi)
 
-# Confidence intervals
-exp(confint(model_2))
-```
-
-Still freakishly overdispersed but slightly less than model 1 
-
-#### Model 3
-Model 3 looks at the relationship between government effectiveness and dark vessels after accounting for vessel density (as a proxy for AIS reception quality) and GDP per capita.
-
-```{r}
-#| code-fold: true
-
-# Model 3
-model_3 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi + log_density + log_gdp, family=binomial(link='logit'), data = model_data) 
-summary(model_3)
-
-# Check for overdispersion with Pearson chi-squared dispersion ratio
-sum(residuals(model_3, type = "pearson")^2) / df.residual(model_3)
-
-# Convert to odds ratios 
-exp(coef(model_3))
-
-# Confidence intervals
-exp(confint(model_3))
+# Odds ratios and confidence intervals
+exp(coef(model_2_quasi))   
+exp(confint.default(model_2_quasi))
 ```
 
 
 NOTE: three countries w/o GDP excluded from this model, may impact results 
 Less overdispersed but still freakishly overdispersed 
 
-Results are unreliable 
+Rendering results invalid  unless corrected for overdispersion 
 
+#### Comparing the models
+
+```{r}
+bind_rows(
+  tidy(model_1_quasi, exponentiate = TRUE, conf.int = TRUE, conf.method = "Wald") |>  mutate(model = "Model 1 (WGI only)"),
+  tidy(model_2_quasi, exponentiate = TRUE, conf.int = TRUE, conf.method = "Wald") |> mutate(model = "Model 2 (+ density, GDP)")
+) |> 
+  filter(term != "(Intercept)") |> 
+  select(model, term, estimate, conf.low, conf.high, p.value)
+```
 
 #### Correlation
 ```{r}
@@ -270,13 +271,13 @@ model_data |>
   cor(use = "complete.obs")
 ```
 
+Correlation - worth noting 0.70 correlation b/w average gdp and wgi, making it difficult to determine the independent association each predictor has with dark vessel prevalence. Coefficients should be interpreted with caution.
 
 ### Results
-Interpretation
+In the unadjusted model, for every 1-unit increase in government effectiveness, 
 
 All are incredibly overdispersed 
 
-Correlation - worth noting 0.70 correlation b/w average gdp and wgi, making it difficult to determine the independent association each predictor has with dark vessel prevalence. Coefficients should be interpreted with caution.
 
 ### Discussion
 
@@ -302,7 +303,7 @@ We do not account for:
 Foreign fishing as another predictor
 include PRK, TWN, ERI 
 
-
+model 2 excludes PRK, Taiwan, and Eritrea (n = 136 vs 139)
 small / mid-size fleet
 
 National AIS carriage requirements vary by country and were not directly modeled 
