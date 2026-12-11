@@ -125,9 +125,10 @@ strength of governance, account for diff AIS restrictions, relies on assumption 
 governance estimate chosen, documentation lists it as being preferred metric for statistical tests 
 
 GDP: averaged across 2017-2025
+proxy for economic health / technological capacity
 
 
-##### Visualizing predictor distributions 
+#### Visualizing predictor distributions 
 
 ```{r}
 # Plot GDP
@@ -161,6 +162,8 @@ $H_A:$ Government effectiveness is associated with the likelihood of a fishing v
 
 $H_A: \beta_{wgi} \not= 0$
 
+
+#### Model 1 
 Our first model looks at the relationship between government effectiveness and dark vessels. 
 
 ```{r}
@@ -171,7 +174,7 @@ model_1 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi, family=binomial(link='
 summary(model_1)
 
 # Convert to odds ratios 
-exp(cbind(OR = coef(model_1)))
+exp(coef(model_2))
 
 # Confidence intervals
 exp(confint(model_1))
@@ -182,17 +185,18 @@ model_1_disp <- sum(residuals(model_1, type = "pearson")^2) / df.residual(model_
 
 Dispersion interp - approx 1 is consistent with binomial assumption, substantially greater than one = overdispersion 
 
-
-
+#### Model 2 
 Model 2 looks at the relationship between government effectiveness and dark vessels after accounting for vessel density (as a proxy for AIS reception quality). 
 
 ```{r}
+#| code-fold: true
+
 # Model 2
 model_2 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi + log_density, family=binomial(link='logit'), data = model_data) 
 summary(model_2)
 
 # Convert to odds ratios 
-exp(cbind(OR = coef(model_2)))
+exp(coef(model_2))
 
 # Confidence intervals
 exp(confint(model_2))
@@ -201,15 +205,19 @@ exp(confint(model_2))
 model_2_disp <- sum(residuals(model_2, type = "pearson")^2) / df.residual(model_2)
 ```
 
+
+#### Model 3
 Model 3 looks at the relationship between government effectiveness and dark vessels after accounting for vessel density (as a proxy for AIS reception quality) and GDP per capita.
 
 ```{r}
+#| code-fold: true
+
 # Model 3
 model_3 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi + log_density + log_gdp, family=binomial(link='logit'), data = model_data) 
 summary(model_3)
 
 # Convert to odds ratios 
-exp(cbind(OR = coef(model_3)))
+exp(coef(model_3))
 
 # Confidence intervals
 exp(confint(model_2))
@@ -218,7 +226,12 @@ exp(confint(model_2))
 model_3_disp <- sum(residuals(model_3, type = "pearson")^2) / df.residual(model_3)
 ```
 
+NOTE: three countries w/o GDP excluded from this model, may impact results 
+
+#### Correlation
 ```{r}
+#| code-fold: true
+
 # Check correlation between wgi and log_gdp 
 model_data |> 
   select(wgi, density, gdp_mean) |> 
@@ -229,7 +242,7 @@ model_data |>
 ### Results
 Interpretation
 
-Correlation - worth noting 0.70 correlation b/w average gdp and wgi, making it difficult to determine the independent association each predictor has with dark vessel prevalence
+Correlation - worth noting 0.70 correlation b/w average gdp and wgi, making it difficult to determine the independent association each predictor has with dark vessel prevalence. Coefficients should be interpreted with caution.
 
 ### Discussion
 
@@ -268,4 +281,10 @@ might be a realtionship between small/mid-size vessel fleet (15-30m) and the num
 
 Look at other WGI indicators in a future study 
 
-Look at potential interaction 
+Look at potential interaction between density and WGI 
+
+Find a way to directly measure AIS regulations, adoption, enforcement, disabling, etc
+
+North Korea - unfortunate that it's left out of GDP because it has such low AIS adoption and therefore high dark vessel proportion - different from a lot of other places
+
+Future - sensitivity model with PRK
