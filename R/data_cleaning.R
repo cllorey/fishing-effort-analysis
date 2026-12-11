@@ -125,7 +125,7 @@ density <- presence |>
   left_join(sov_lookup, by = "id") |>
   group_by(sov) |>
   summarise(density = sum(hours) / sum(AREA_KM2), .groups = "drop") |>
-  mutate(log_density = log(density))
+  mutate(log_density = log(density)) # add log column for modeling
 
 
 #------------------------World Governance Indicators------------------------------------------------
@@ -167,7 +167,7 @@ gdp <- gdp_raw |>
   filter(region != "Aggregates") |>
   group_by(sov = iso3c) |>
   summarise(gdp_mean = mean(NY.GDP.PCAP.KD, na.rm = TRUE), .groups = "drop") |>
-  mutate(log_gdp = ifelse(is.nan(gdp_mean), NA, log(gdp_mean)))
+  mutate(log_gdp = ifelse(is.nan(gdp_mean), NA, log(gdp_mean))) # add log column for modeling
 
 # Save clean output as a file for future use
 write.csv(gdp, here("fishing-effort-analysis", "output", "clean_gdp.csv"), row.names = FALSE)
@@ -207,7 +207,7 @@ write.csv(country_by_year_data, here("fishing-effort-analysis", "output", "clean
 
 # One row per sovereign state, SAR counts pooled 2017-2025, joined to country-level predictors 
 model_data <- sar_sov |> 
-  filter(!sov %in% c("ESH", "GIB"), # Exclude Eastern Sahara and Gibralter, no WGI scores & contested
+  filter(!sov %in% c("ESH", "GIB"), # Exclude Western Sahara and Gibralter, no WGI scores & contested
     total >= 50) |> # Filter out countries with fewer than 50 total SAR detections
   left_join(density, by = "sov") |> 
   left_join(wgi_avg, by = "sov") |> 
