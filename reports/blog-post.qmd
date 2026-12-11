@@ -30,7 +30,7 @@ This question is relevant to the ongoing global investigation into the nature of
 ### Data
 SAR detections of publicly tracked and non-publicly tracked vessels classified as "likely fishing" between 2017 and 2025 was retrieved from [Global Fishing Watch](https://globalfishingwatch.org/our-apis/) using their 4Wings API. Global Fishing Watch obtains SAR imagery from the [Copernicus Sentinel-1 mission of the European Space Agency (ESA)](https://sentinel.esa.int/web/sentinel/), and AIS data (used to match SAR detections with known vessel locations) from satellite providers ORBCOMM and Spire. 
 
-Raw counts were retrieved using the 4Wings API, with each row containing a country ID (a four-digit integer, `id`), a year (`year`), counts of fishing vessels with a known location (matched with AIS and therefore publicly tracked,  `fish_matched`), and counts of fishing vessles without a known location (not matched with an AIS location and therefore not publicly tracked, `fish_unmatched`). Put simply, each row represents SAR vessel detections of one country's Exclusive Economic Zone (EEZ) for one year.
+Raw SAR vessel counts were retrieved using the 4Wings API, with each row containing a country ID (a four-digit integer, `id`), a year (`year`), counts of fishing vessels with a known location (matched with AIS and therefore publicly tracked,  `fish_matched`), and counts of fishing vessles without a known location (not matched with an AIS location and therefore not publicly tracked, `fish_unmatched`). Put simply, each row represents total SAR vessel detections of one country's Exclusive Economic Zone (EEZ) for one year.
 
 Raw data was joined with a subset of EEZs (retrieved with the GFW Context Layers API and filtered to EEZs of interest), grouped and summarized by country (ISO 3166-1 alpha-3) and year, and mutated to include a column `dark_vessel_prop` with the proportion of unmatched vessels for each row.
 
@@ -44,27 +44,28 @@ library(here)
 library(betareg)
 options(scipen=999)
 
-# Load clean data
-sar <- read.csv("/home/clorey/MEDS/eds222/fishing-effort-analysis/output/clean_data.csv")
-
-# Add country names for plotting
-country_names <- c(CHN = "China", IDN = "Indonesia", IND = "India", VNM = "Vietnam", 
-                   USA = "United States", JPN = "Japan", PRK = "North Korea", 
-                   THA = "Thailand", KOR = "South Korea", MYS = "Malaysia")
-sar$country <- country_names[as.character(sar$iso)]
+# Load data
+sar_plot <- read.csv("/home/clorey/MEDS/eds222/fishing-effort-analysis/output/clean_sar_plot_data.csv")
 ```
 
 ```{r}
 #| code-fold: true
 
+# Isolate top 10 countries with highest total SAR detections across all years (2017-2025)
+top_10 <- sar_plot |> 
+  group_by(sov) |> 
+  summarise(total_all = sum(total, na.rm = TRUE)) |> 
+  slice_max(total_all, n = 10) |> 
+  pull(sov)
+
+sar_top <- sar_plot |> filter(sov %in% top_10)
+
 # Plot dark fishing vessel proportions
-ggplot(sar, aes(x = year, y = dark_vessel_prop, color = country)) + 
+ggplot(sar_top, aes(x = year, y = dark_vessel_prop, color = country)) + 
   geom_line() +
   geom_point() + 
   ylim(0, 1) + 
-  labs(title = "Dark fishing vessel proportions (2017-2025)", color = "Country") + 
-  xlab("Year") + 
-  ylab("Proportion of dark fishing vessels")
+  labs(title = "Dark fishing vessel proportions, top 10 countries by SAR detections (2017-2025)", color = "Country", x = "Year", y = "Proportion of dark fishing vessels")
 ```
 
 [figure description]
@@ -73,37 +74,40 @@ ggplot(sar, aes(x = year, y = dark_vessel_prop, color = country)) +
 #| code-fold: true
 
 # Prepare data for plotting
-counts_plot <- sar |>
+counts_plot <- sar_top |>
     group_by(country) |> 
-    summarise(Unmatched = sum(fish_unmatched),
-              Matched = sum(fish_matched)) |> 
+    summarise(Unmatched = sum(fish_unmatched, na.rm = TRUE),
+              Matched = sum(fish_matched, na.rm = TRUE)) |> 
     pivot_longer(
         c(Unmatched, Matched),
         names_to = "status",
         values_to = "count") |> 
     mutate(status = factor(status, levels = c("Unmatched", "Matched")))
 
-# Plot tracked vs untracked fishing vessel detections per country
-ggplot(counts_plot, aes(x = reorder(country, count, sum, decreasing = FALSE), y = count, fill = status)) + 
+# Plot tracked vs untracked fishing vessel detections per top 10 countries
+ggplot(counts_plot, aes(x = reorder(country, count, sum), y = count, fill = status)) + 
   geom_col(position = "dodge") +
   coord_flip() +
   scale_fill_manual(values = c(Unmatched = "red", Matched = "cornflowerblue"), labels = c("Not publicly tracked", "Publicly tracked")) +
   scale_y_continuous(labels = scales::comma) +
-  labs(title = "Fishing vessel detections by country, 2017-2025", x = NULL, y = "SAR detections", fill = NULL)
+  labs(title = "Fishing vessel detections by country", subtitle = "Top 10 countries by SAR detections 2017-2025", x = NULL, y = "Total SAR detections", fill = NULL)
 ```
 
 [figure description]
+These counts are detections summed across 9 years, not unique vessels (the same vessel can be detected multiple times). Update from the nature 2024 Paolo et al paper. 
 
 #### Theorized Causal Relationships
 
-[insert DAG]
+![DAG diagram](../images/eds-222-final-dag.png){#fig-chart width="80%" fig-align="center" fig-alt="DAG diagram"}
+
+[DAG description/explanation of variables and theorized relationships]
 
 ### Methods 
 
-Predictor - country
-Response - dark fishing vessel proportion 
+Predictor - WGI government effectiveness 
+Response - Dark fishing vessel prevalence
 
-A beta regression model was chosen to evaluate proportions. 
+A grouped binomial logistic regression model was chosen to evaluate the relationship between dark vessel prevalence and government effectiveness. 
 
 $H_0: \beta_j = 0$
 
@@ -121,13 +125,8 @@ sar$iso <- relevel(factor(sar$iso), ref = "USA")
 dark_vessel_bin <- glm(cbind(fish_unmatched, fish_matched) ~ iso + factor(year), family=binomial(link='logit'), data = sar) # WGI - replace iso
 summary(dark_vessel_bin)
 
-dark_vessel_beta <- betareg(dark_vessel_prop ~ iso + factor(year), data = sar)
-summary(dark_vessel_beta)
-
 # Convert to odds ratios 
 exp(cbind(OR = coef(dark_vessel_beta)))
-
-# Odds are hard to think about, use predictions instead - how to do this? Without a continuous numeric predictor, how can I understand the reference level so I can contextualize the influence of the predictors as multipliers? Could potentially predict proportion in 2017? 
 
 ```
 
