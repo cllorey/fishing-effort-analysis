@@ -112,6 +112,7 @@ These counts are detections summed across 9 years, not unique vessels (the same 
 Predictor - WGI government effectiveness 
 Response - Dark fishing vessel prevalence
 
+
 ### Methods 
 
 Density: 2025
@@ -151,6 +152,20 @@ PRK, TWN, ERI missing GDP
 Only using density from 2025, assume density has stayed relatively constant between 2017-2025. 
 
 Is there a relationship between government effectiveness and the proportion of dark fishing vessels in a country's waters? 
+
+```{r}
+# Plot dark fishing vessel proportions vs. wgi (hypothesis)
+
+ggplot(model_data, aes(x = wgi, y = dark_vessel_prop)) +
+  geom_point(alpha = 0.6) + 
+  ylim(0, 1) + 
+  labs(
+    x = "Government Effectiveness (WGI, 2017-2025 average)",
+    y = "Proportion of dark fishing vessels", 
+    title = "Dark fishing vessel share vs. government effectiveness"
+  )
+
+```
 
 A binomial logistic regression model was chosen to evaluate the relationship between dark vessel prevalence (using count data) and government effectiveness. 
 
@@ -288,3 +303,7 @@ Find a way to directly measure AIS regulations, adoption, enforcement, disabling
 North Korea - unfortunate that it's left out of GDP because it has such low AIS adoption and therefore high dark vessel proportion - different from a lot of other places
 
 Future - sensitivity model with PRK
+
+Find better way to account for AIS reception quality
+Incorporate foreign fleets
+Account for AIS requirements/regs
