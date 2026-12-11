@@ -1,10 +1,15 @@
-# GFW 4Wings API calls to retrieve global SAR detections and vessel presence 
+
+#------------------------Package Dependencies------------------------------------------------
 
 # Load libraries
 library(tidyverse)
 library(gfwr)
 library(sf)
 library(here)
+library(countrycode)
+library(WDI)
+
+#------------------------Global SAR Detections API Call------------------------------------------------
 
 # API key
 key <- gfw_auth()
@@ -84,6 +89,16 @@ get_data <- function(id, yr, matched) {
   if (is.null(country)) NA else sum(as.numeric(country$Detections))
 }
 
+raw_sar_file <- here("fishing-effort-analysis", "data", "raw", "raw_sar_counts_all_countries.csv")
+if (file.exists(raw_sar_file)) {
+  grid <- read.csv(raw_sar_file)
+} else {
+  grid <- expand_grid(id = eez$id, year = 2017:2025)
+  grid$fish_unmatched <- mapply(get_data, grid$id, grid$year, "false")
+  grid$fish_matched   <- mapply(get_data, grid$id, grid$year, "true")
+  write.csv(grid, raw_sar_file, row.names = FALSE) # Save raw output from API call as a file for future use
+}
+
 # Create grid to apply function over
 grid <- expand_grid(id = eez$id, year = 2017:2025)
 
@@ -97,24 +112,25 @@ grid$fish_unmatched <- mapply(get_data, grid$id, grid$year, "false")
 grid$fish_matched <- mapply(get_data, grid$id, grid$year, "true")
 
 # Save raw output from API call as a file for future use
-write.csv(grid, "raw_sar_counts_all_countries.csv", row.names = FALSE) # can be read in later as `grid <- read.csv("raw_counts.csv")`
+write.csv(grid, "raw_sar_file.csv", row.names = FALSE) # can be read in later as `grid <- read.csv("raw_counts.csv")`
 
 # Join grid back to eez 
 sar_data <- full_join(grid, eez, by = "id")
 
-# Combine EEZs and add proportion of unmatched/matched (for plotting over time, not for statistical test)
-# COME BACK TO THIS SO IT IS ISO_SOV1 AND NOT ISO
-country_by_year_data <- sar_data |>
-  group_by(iso, year) |>
-  summarise(
-    fish_unmatched = sum(fish_unmatched),
-    fish_matched = sum(fish_matched), .groups = "drop"
-  ) |>
-  mutate(dark_vessel_prop = fish_unmatched / (fish_unmatched + fish_matched))
-# Each row now represents SAR vessel detections of one country's EEZ for one year and can be used for plots 
+# Create lookup table using ISO_SOV1 (instead of ISO, which is a territory code)
+sov_lookup <- st_read(here("fishing-effort-analysis", "data", "World_EEZ_v12_20231025", "eez_v12.shp"), quiet = TRUE) |>
+  st_drop_geometry() |>
+  select(id = MRGID, sov = ISO_SOV1)
 
-# Save output as clean data for plotting in analysis
-write.csv(country_by_year_data, "clean_sar_plot_data.csv", row.names = FALSE) # can be read in later as `df <- read.csv("clean_data.csv")`, arranged by most matched counts, filtered to top 10, and plotted 
+# Reorg sar_data to be organized by sovereign state and not ISO territory code
+sar_sov <- sar_data |>
+  left_join(sov_lookup, by = "id") |>
+  group_by(sov) |>
+  summarise(fish_unmatched = sum(fish_unmatched),
+            fish_matched   = sum(fish_matched), .groups = "drop") |>
+  mutate(total = fish_unmatched + fish_matched,
+         dark_vessel_prop = fish_unmatched / total)
+
 
 #------------------------Vessel Presence Hours API Call------------------------------------------------
 
@@ -173,18 +189,6 @@ eez_area <- st_read(here("fishing-effort-analysis", "data", "World_EEZ_v12_20231
   st_drop_geometry() |> 
   select(MRGID, AREA_KM2)
 
-density <- presence |> 
-  left_join(eez_area, by = c("id" = "MRGID")) |> 
-  left_join(distinct(sar_data, id, iso), by = "id") |> 
-  group_by(iso) |> 
-  summarise(density = sum(hours) / sum(AREA_KM2)) |> 
-  mutate(log_density = log(density))
-
-### REALIZED ISO is a territory code. Need to combine everything into sovereign states using ISO_SOV1
-sov_lookup <- st_read(here("fishing-effort-analysis", "data", "World_EEZ_v12_20231025", "eez_v12.shp"), quiet = TRUE) |>
-  st_drop_geometry() |>
-  select(id = MRGID, sov = ISO_SOV1)
-
 # Combine vessel presence with EEZs and compute density per country 
 density <- presence |>
   left_join(eez_area, by = c("id" = "MRGID")) |>
@@ -193,55 +197,95 @@ density <- presence |>
   summarise(density = sum(hours) / sum(AREA_KM2), .groups = "drop") |>
   mutate(log_density = log(density))
 
+
 #------------------------World Governance Indicators------------------------------------------------
 
 
 # Load World Bank WGI data
-# Need to get 'Economy (code)' to match ISO_SOV1 convention 
-# Need to average across years
-wgi <- read.csv(here("data", "wgidataset_with_sourcedata-2026.csv")) |> 
-  filter(Year >= 2017, Year <= 2025)
+wgi_raw <- read.csv(here("fishing-effort-analysis", "data", "wgidataset_with_sourcedata-2026.csv"), check.names = FALSE)
+names(wgi_raw)
+
+# Check that every country-year has only one score
+wgi_raw |> 
+  filter(Year >= 2017, Year <= 2025) |> 
+  count(`Economy (code)`, Year) |> 
+  filter(n > 1)
+
+# Average across years
+wgi_avg <- wgi_raw |> 
+  filter(Year >= 2017, Year <= 2025) |> 
+  mutate(estimate = suppressWarnings(as.numeric(`Governance estimate (approx. -2.5 to +2.5)`))) |> 
+  group_by(sov = `Economy (code)`) |> # Checking later that this aligns with SOV codes from GFW data
+  summarise(wgi = mean(estimate, na.rm = TRUE), .groups = "drop") |> 
+  mutate(wgi = ifelse(is.nan(wgi), NA, wgi))
+ 
+
+#------------------------GDP Per Capita WDI API Call------------------------------------------------
 
 
-# Get GDP per capita using World Bank WDI API 
-# run install.packages("WDI") in the console 
+# Retrieve GDP per capita using World Bank WDI API 
 gdp <- WDI::WDI(indicator = "NY.GDP.PCAP.KD", start = 2017, end = 2025, extra = TRUE) |> 
   filter(region != "Aggregates") |> 
-  group_by(iso3c) |> 
-  summarise(gdp_mean = mean(NY.GDP.PCAP.KD, na.rm = TRUE)) |> 
-  mutate(log_gdp = ifelse(is.nan(gpd_mean), NA, log(gdp_mean))) |> 
-  rename(iso = iso3c)
+  group_by(sov = iso3c) |> 
+  summarise(gdp_mean = mean(NY.GDP.PCAP.KD, na.rm = TRUE), .groups = "drop") |> 
+  mutate(log_gdp = ifelse(is.nan(gdp_mean), NA, log(gdp_mean)))
+
+# Save raw output from API call as a file for future use
+write.csv(gdp, "raw_gdp.csv", row.names = FALSE)
 
 
+#----------------------------------------------------Check SOV code matches----------------------------------------------------
 
-#----------------------------------------------------COMBINING EVERYTHING----------------------------------------------------
-# Reorg sar_data to be organized by sovereign state and not ISO territory code
-sar_sov <- sar_data |>
-  left_join(sov_lookup, by = "id") |>
-  group_by(sov) |>
-  summarise(fish_unmatched = sum(fish_unmatched),
-            fish_matched   = sum(fish_matched), .groups = "drop") |>
-  mutate(total = fish_unmatched + fish_matched,
-         dark_vessel_prop = fish_unmatched / total)
 
-# Combine EEZs of the same country and year and add proportion of unmatched/matched (for plotting, not for statistical test) 
-model_data <- sar_data |> 
-  group_by(iso) |> 
+# Sovereign codes in SAR data with no WGI match
+setdiff(sar_sov$sov, wgi_avg$sov)
+
+# Sovereign codes in SAR data with no GDP match
+setdiff(sar_sov$sov, gdp$sov)
+
+
+#----------------------------------------------------SAR dataframe for plotting----------------------------------------------------
+
+
+# Combine EEZs and add proportion of unmatched/matched per year (for plotting over time, not for statistical test)
+country_by_year_data <- sar_data |>
+  left_join(sov_lookup, by = "id") |> 
+  group_by(sov, year) |>
   summarise(
     fish_unmatched = sum(fish_unmatched),
     fish_matched = sum(fish_matched), .groups = "drop"
-  ) |> 
-  mutate(dark_vessel_prop = fish_unmatched / (fish_unmatched + fish_matched))
+  ) |>
+  mutate(total = fish_unmatched + fish_matched,
+    dark_vessel_prop = fish_unmatched / (fish_unmatched + fish_matched),
+    country = countrycode::countrycode(sov, "iso3c", "country.name"))
 
-# FILTER OUT COUNTRIES WITH FEWER THAN 50 TOTAL SAR DETECTIONS PER YEAR, INCL IN ASSUMPTIONS
-model_data <- model_data |>
-  mutate(total = fish_unmatched + fish_matched) |>
-  filter(total >= 50)
+# Each row now represents SAR vessel detections across one sovereign state's EEZs for one year
+# Save output as clean data for plotting in analysis
+write.csv(country_by_year_data, "clean_sar_plot_data.csv", row.names = FALSE) # can be read in later, arranged by most matched counts, filtered to top 10, and plotted 
 
-model_data <- sar_sov |>
-  left_join(density_sov, by = "sov") |>
-  left_join(wgi_avg, by = c("sov" = "iso")) |>
-  left_join(gdp,     by = c("sov" = "iso"))
+#----------------------------------------------------Combine data for statistical model----------------------------------------------------
 
-# ONCE I HAVE EVERYTHING FOR SAR, WGI, GDP, VESSEL DENSITY IN ONE DF, save output as clean data
-write.csv(country_sar_data, "clean_country_all_years_sar.csv", row.names = FALSE) # can be read in later as `df <- read.csv("clean_data.csv")`
+# One row per sovereign state, SAR counts pooled 2017-2025, joined to country-level predictors 
+model_data <- sar_sov |> 
+  filter(!sov %in% c("ESH", "GIB"),
+    total >= 50) |> # Filter out countries with fewer than 50 total SAR detections per year
+  left_join(density, by = "sov") |> 
+  left_join(wgi_avg, by = "sov") |> 
+  left_join(gdp, by = "sov")
+
+# Save output as clean data
+write.csv(model_data, "clean_model_data.csv", row.names = FALSE) 
+
+
+# See what dropped from the model
+dropped <- model_data |>
+  mutate(country = countrycode::countrycode(sov, "iso3c", "country.name"),
+         missing = case_when(
+           is.na(wgi) & is.na(log_gdp) ~ "WGI and GDP",
+           is.na(wgi)                  ~ "WGI only",
+           is.na(log_gdp)              ~ "GDP only")) |>
+  filter(!is.na(missing)) |>
+  select(sov, country, missing, total)
+
+dropped
+count(dropped, missing)
