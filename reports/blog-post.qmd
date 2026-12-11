@@ -115,9 +115,12 @@ $H_A: \beta_j \not= 0$
 # Set USA as the reference country so each country coefficient will compare against the USA
 sar$iso <- relevel(factor(sar$iso), ref = "USA")
 
-sar <- sar |> arrange(year)
+# sar <- sar |> arrange(year)
 
 # Fit beta regression to look at proportions
+dark_vessel_bin <- glm(cbind(fish_unmatched, fish_matched) ~ iso + factor(year), family=binomial(link='logit'), data = sar) # WGI - replace iso
+summary(dark_vessel_bin)
+
 dark_vessel_beta <- betareg(dark_vessel_prop ~ iso + factor(year), data = sar)
 summary(dark_vessel_beta)
 
