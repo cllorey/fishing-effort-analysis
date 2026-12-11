@@ -102,9 +102,9 @@ if (file.exists(raw_vessel_presence)) {
 #------------------------Check API calls for failures------------------------------------------------
 
 
-colSums(is.na(grid))                                     # failed SAR calls
-sum(is.na(presence$hours))                               # failed presence calls
-sum(is.na(left_join(grid, sov_lookup, by = "id")$sov))   # EEZ IDs not found in eez_v12
+colSums(is.na(grid)) # failed SAR calls
+sum(is.na(presence$hours)) # failed presence calls
+sum(is.na(left_join(grid, sov_lookup, by = "id")$sov)) # EEZ IDs not found in eez_v12
 
 
 #------------------------Vessel Density Calculation------------------------------------------------

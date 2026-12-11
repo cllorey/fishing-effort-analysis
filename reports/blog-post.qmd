@@ -177,5 +177,6 @@ Further research into *why* some countries have such different proportions of da
 
 
 # Questions for feedback:
+* I'm struggling to interpret the beta regression results and am worried I'm not asking the right question or need more variables. Ideally I'd like to find a way to include AIS regulations per country in some way, but not sure how to represent that (or if I even have time to locate that information, streamline it, and add it in at this point). However, AIS adoption/regulations seem to be a mediator and not a confounder, so should it be ultimately left out? 
 
 * The rubric says "Hypotheses are stated in plain language and with visualizations" - what do you mean by visualizations here? 
