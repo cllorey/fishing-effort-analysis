@@ -1,5 +1,5 @@
 ---
-title: "Investigating the occurrence of dark fishing vessels in the world's most active fishing countries"
+title: "Investigating the impact of government effectiveness on the prevalence of dark fishing vessels"
 author: "Courtney Lorey, Bren School of Environmental Science & Management, University of California, Santa Barbara"
 date: "2026-12-11"
 format: html
@@ -45,7 +45,8 @@ library(betareg)
 options(scipen=999)
 
 # Load data
-sar_plot <- read.csv("/home/clorey/MEDS/eds222/fishing-effort-analysis/output/clean_sar_plot_data.csv")
+sar_plot <- read.csv(here("fishing-effort-analysis", "output", "clean_sar_plot_data.csv"))
+model_data <- read.csv(here("fishing-effort-analysis", "output", "clean_model_data.csv"))
 ```
 
 ```{r}
@@ -102,31 +103,63 @@ These counts are detections summed across 9 years, not unique vessels (the same 
 
 [DAG description/explanation of variables and theorized relationships]
 
-### Methods 
-
 Predictor - WGI government effectiveness 
 Response - Dark fishing vessel prevalence
 
-A grouped binomial logistic regression model was chosen to evaluate the relationship between dark vessel prevalence and government effectiveness. 
+### Methods 
 
-$H_0: \beta_j = 0$
+##### Visualizing predictor distributions 
 
-$H_A: \beta_j \not= 0$
+```{r}
+# Plot GDP
+hist(model_data$gdp_mean)
+hist(model_data$log_gdp)
+
+# Plot vessel density 
+hist(model_data$density)
+hist(model_data$log_density)
+
+# Plot WGI
+hist(model_data$wgi)
+
+```
+
+GDP per capita and vessel density are both heavily right skewed (with some countries having extremely high values compared to the rest). To account for this, we will use the log-transformed values of GDP and density in our model. 
+
+
+Contested areas excluded
+PRK, TWN, ERI missing GDP 
+Only using density from 2025, assume density has stayed relatively constant between 2017-2025. 
+
+Is there a relationship between government effectiveness and the proportion of dark fishing vessels in a country's waters? 
+
+A binomial logistic regression model was chosen to evaluate the relationship between dark vessel prevalence (using count data) and government effectiveness. 
+
+$H_0:$ Government effectiveneess is not associated with the likelihood of a fishing vessel being untracked by AIS, after accounting for vessel density and GDP per capita. 
+
+$H_0: \beta_{wgi} = 0$ 
+
+$H_A:$ Government effectiveness is associated with the likelihood of a fishing vessel being untracked by AIS, after accounting for vessel density and GDP per capita. 
+
+$H_A: \beta_{wgi} \not= 0$
 
 ```{r}
 #| code-fold: true
 
-# Set USA as the reference country so each country coefficient will compare against the USA
-sar$iso <- relevel(factor(sar$iso), ref = "USA")
-
-# sar <- sar |> arrange(year)
-
-# Fit beta regression to look at proportions
-dark_vessel_bin <- glm(cbind(fish_unmatched, fish_matched) ~ iso + factor(year), family=binomial(link='logit'), data = sar) # WGI - replace iso
-summary(dark_vessel_bin)
+# Model 1: 
+model_1 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi, family=binomial(link='logit'), data = model_data) 
+summary(model_1)
 
 # Convert to odds ratios 
 exp(cbind(OR = coef(dark_vessel_beta)))
+
+# Check for overdispersion 
+
+# Model 2
+
+# Model 3
+
+
 
 ```
 
@@ -156,7 +189,7 @@ We do not account for:
 * Satellite coverage, which may not be equal across all countries and does not sample most of the open ocean. There was also a Sentinel-1B failure in December 2021. (not a confounder but might impact the response variable, the proportion of dark vessels)
 * Impact of COVID-19 on all worldwide fishing (potential confounder)
 * Small vessel fleets, as SAR does not capture vessels under 15m (mediator)
-* ACF
+* 
 
 ### Results
 Interpretation
