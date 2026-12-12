@@ -147,19 +147,20 @@ window.Quarto = {
 </header>
 
 
+<div style="text-align: center;">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../images/northeast-fishing-boats.jpg" class="img-fluid figure-img" alt="Northeast fishing boats" width="600"></p>
-<figcaption><a href="https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018"></a></figcaption>
+<figcaption>Northeast fishing boats</figcaption>
 </figure>
 </div>
 <p><a href="https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018">NOAA Fisheries</a></p>
+</div>
 <section id="background" class="level3">
 <h3 class="anchored" data-anchor-id="background">Background</h3>
 <p>Despite rapidly accelerating technology and tracking capabilities, we still know relatively little about human activity at sea. A 2024 study in <em>Nature</em> by Paolo et al.&nbsp;found that about 75% of the world’s industrial fishing vessels are not publicly tracked, with much of this untracked activity occurring in South Asia, Southeast Asia, and Africa.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> Every country has different requirements for public tracking of its vessels, with some known for having relatively great coverage (such as those in the European Union) and some known for having relatively weak coverage (such as the United States)<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>. Many nations use Automatic Identification Systems (AIS) to publicly track their vessels, but coverage extent, adoption rates, and enforcement vary greatly from country to country. Ultimately, we don’t know what proportion of dark vessel presence can be attributed to actual illicit activity at sea (such as illegal, unreported, and unregulated (IUU) fishing), and what proportion can be attributed to a simple lack of AIS adoption and coverage.</p>
 <p>Using Global Fishing Watch vessel detection data from 139 countries between 2017 to 2025<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> and after accounting for GDP per capita and vessel density (as a proxy for AIS reception quality), this analysis asks whether government effectiveness (as measured by the World Bank’s Worldwide Governance Indicators)<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a> is associated with the prevalence of dark fishing vessels. <strong>Dark fishing vessels</strong> are defined here as vessels detected by synthetic-aperture radar (SAR) and classified as “likely fishing” per the Paolo et al.&nbsp;(2024) neural-net classification approach that <strong>do not</strong> broadcast AIS positioning and are therefore not publicly tracked.</p>
-<p>This question is relevant to the ongoing global investigation into the nature of IUU fishing, which continues to pose a threat to livelihoods, food security, fishery-dependent economies, and the environment.<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a> By looking at government effectiveness and dark fishing vessel proportions around the world, we hope to gain insight into factors that may impact global fishing transparency.</p>
-<p>This analysis also builds off Paolo et al.&nbsp;(2024), which looked at SAR detections of dark vessels from 2017-2021.<a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a> By looking at the full range of available SAR data from 2017 to 2025, we reveal interesting new trends that have occurred since the initial publication.</p>
+<p>This question is relevant to the ongoing global investigation into the nature of IUU fishing, which continues to pose a threat to livelihoods, food security, fishery-dependent economies, and the environment.<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a> By looking at government effectiveness and dark fishing vessel proportions around the world, we hope to gain insight into factors that may impact global fishing transparency. This analysis also builds off Paolo et al.&nbsp;(2024), which looked at SAR detections of dark vessels from 2017-2021.<a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a> By looking at the full range of available SAR data from 2017 to 2025, we reveal interesting new trends that have occurred since the initial publication.</p>
 </section>
 <section id="data-methods" class="level3">
 <h3 class="anchored" data-anchor-id="data-methods">Data &amp; Methods</h3>
@@ -229,10 +230,10 @@ window.Quarto = {
 <p><em>Figure 2: This is an updated version of the plot created by Paolo et al.&nbsp;Extended Data Fig. 5,<a href="#fn13" class="footnote-ref" id="fnref13" role="doc-noteref"><sup>13</sup></a> where they plot leading nations with most fishing and non-fishing vessel activity and examine the proportion of publicly versus not publicly tracked vessels. Here we focus just on leading nations with the most fishing activity (determined by the most SAR detections). When looking at data from 2017 to 2025, we get a very different list of leading nations compared to Paolo et al.&nbsp;In both plots, China leads in the amount of fishing activity. Note: these counts are detections summed across 9 years, not unique vessels. The same vessel can be detected multiple times.</em></p>
 <section id="theorized-causal-relationships" class="level4">
 <h4 class="anchored" data-anchor-id="theorized-causal-relationships">Theorized Causal Relationships</h4>
-<div id="fig-chart" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="">
+<div id="fig-chart" class="quarto-float quarto-figure quarto-figure-center anchored" alt="DAG diagram" data-fig-align="center" data-fig-cap="">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-chart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="../images/eds-222-final-dag.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="">
+<img src="../images/eds-222-final-dag.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" data-fig-cap="" alt="DAG diagram">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-chart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: DAG diagram
