@@ -58,7 +58,7 @@ sov_lookup <- st_read(here("fishing-effort-analysis", "data", "World_EEZ_v12_202
   st_drop_geometry() |>
   select(id = MRGID, sov = ISO_SOV1)
 
-# Reorg sar_data to be organized by sovereign state and not ISO territory code
+# Reorg sar_data to be organized by sovereign state
 sar_sov <- sar_data |>
   left_join(sov_lookup, by = "id") |>
   group_by(sov) |>
@@ -216,7 +216,7 @@ model_data <- sar_sov |>
 # Save output as clean data
 write.csv(model_data, here("fishing-effort-analysis", "output", "clean_model_data.csv"), row.names = FALSE) 
 
-# See what dropped from the model
+# See what countries are missing predictors
 missing_predictors <- model_data |>
   mutate(country = countrycode::countrycode(sov, "iso3c", "country.name"),
          missing = case_when(

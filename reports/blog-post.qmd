@@ -23,21 +23,30 @@ This question is relevant to the ongoing global investigation into the nature of
 
 [^4]: Worldwide Governance Indicators, 2026 Update, World Bank. Government Effectiveness. [https://www.worldbank.org/en/publication/worldwide-governance-indicators/documentation](https://www.worldbank.org/en/publication/worldwide-governance-indicators/documentation). Accessed on [12/09/2026]
 
-
 [^5]: ​Wilcox, C., Mann, V., Cannard, T., Ford, J., Hoshino, E and Pascoe, S. 2021. A review of illegal, unreported and unregulated fishing issues and progress in the Asia-Pacific Fishery Commission region. Bangkok and Hobart, FAO.​ [https://doi.org/10.4060/cb2640en](https://doi.org/10.4060/cb2640en)
 
+[^6]: Flanders Marine Institute (2023). Maritime Boundaries Geodatabase, version 12. Available online at https://www.marineregions.org/. https://doi.org/10.14284/628
+
+[^7]: Worldwide Governance Indicators, 2026 Update, World Bank. Government Effectiveness. [https://www.worldbank.org/en/publication/worldwide-governance-indicators/documentation](https://www.worldbank.org/en/publication/worldwide-governance-indicators/documentation). Accessed on [12/09/2026]
+
+[^8]: Worldwide Governance Indicators (WGI): Six Indicators, Data and Citation. CASRAI. November 6, 2026. [https://casrai.org/guides/worldwide-governance-indicators](https://casrai.org/guides/worldwide-governance-indicators)
+
+[^9]: Arel-Bundock, V. (2026). WDI: World Development Indicators and Other World Bank Data (R package version 2.8.0) [Computer software]. [https://CRAN.R-project.org/package=WDI](https://CRAN.R-project.org/package=WDI)
+
+
 ### Data & Methods
-SAR detections of publicly tracked and non-publicly tracked vessels classified as "likely fishing" between 2017 and 2025 was retrieved from [Global Fishing Watch](https://globalfishingwatch.org/our-apis/) using their 4Wings API. Global Fishing Watch obtains SAR imagery from the [Copernicus Sentinel-1 mission of the European Space Agency (ESA)](https://sentinel.esa.int/web/sentinel/), and AIS data (used to match SAR detections with known vessel locations) from satellite providers ORBCOMM and Spire. 
+SAR detections of publicly tracked and non-publicly tracked vessels classified as "likely fishing" between 2017 and 2025 were retrieved from [Global Fishing Watch](https://globalfishingwatch.org/our-apis/) using the 4Wings API. AIS-detected vessel presence hours data from 2025 was also retrieved using the 4Wings API. Global Fishing Watch obtains SAR imagery from the [Copernicus Sentinel-1 mission of the European Space Agency (ESA)](https://sentinel.esa.int/web/sentinel/), and AIS data (used to match SAR detections with known vessel locations) from satellite providers ORBCOMM and Spire.[^3] 
 
-Raw SAR vessel counts were retrieved using the 4Wings API, with each row containing a country ID (a four-digit integer, `id`), a year (`year`), counts of fishing vessels with a known location (matched with AIS and therefore publicly tracked,  `fish_matched`), and counts of fishing vessles without a known location (not matched with an AIS location and therefore not publicly tracked, `fish_unmatched`). Put simply, each row represents total SAR vessel detections of one country's Exclusive Economic Zone (EEZ) for one year.
+Once raw SAR counts and vessel presence hours were retrieved for each EEZ (excluding contested/jointly claimed areas) using its Marine Regions identifier (MRGID), they were aggregated to the sovereign-state level using the ISO_SOV1 field from the Marine Regions World EEZ v12 dataset.[^6] SAR counts were pooled across 2017-2025 into one row per country, with a column for untracked vessel detections (`fish_unmatched`), tracked vessel detections (`fish_matched`), and total vessel detections (`total`).
 
-Raw data was joined with a subset of EEZs (retrieved with the GFW Context Layers API and filtered to EEZs of interest), grouped and summarized by country (ISO 3166-1 alpha-3) and year, and mutated to include a column `dark_vessel_prop` with the proportion of unmatched vessels for each row.
+Vessel presence data was joined with EEZ area (km²) from the Marine Regions World EEZ v12 dataset[^6] to calculate vessel density (hours per km²) at the country level (total hours divided by total EEZ area). We then took the log of the vessel density for use in the model. The year 2025 was chosen as a proxy for density across 2017-2025, and assumes vessel density has remained relatively consistent over the years. Further study would be needed to verify this assumption. 
 
-Worldwide Governance Indicator data was retrieved from The World Bank Group
+Worldwide Governance Indicator data on government effectiveness between 2017 and 2025 was downloaded from the World Bank[^7], and averaged across years. The "governance estimate" indicator was chosen for this analysis for its practical use advantages in regression and analysis.[^8]
 
-Vessel density
+Data on GDP per capita between 2017 and 2025 was accessed through the World Bank {WDI} R package.[^9] We averaged and took the log of the GDP for use in the model.
 
-GDP 
+Once all data were retrieved, vessel density, government effectiveness, and GDP per capita were joined with SAR data to create the dataframe used in the model. Contested areas (including Western Sahara and Gibraltar) and countries with fewer than 50 total SAR fishing vessel detections across 2017-2025 were filtered out to reduce uncertainty, resulting in data for 139 countries.
+
 
 ```{r}
 #| echo: false
@@ -301,6 +310,8 @@ Vessel density was also slightly negatively associated with dark vessel odds: fo
 
 Differences in country-level AIS requirements may explain the high proportion of dark vessels.
 
+
+
 Caveat - the US uses VMS to track its vessels, it's just not public and therefore not transparent. US only requires AIS for vessels 65 ft and longer, and only requires it to be used within 12nm of shore. https://usa.oceana.org/reports/transparency-at-sea-the-u-s-lags-behind/
 
 Further research into *why* some countries have such different proportions of dark fishing vessels would be an interesting next step. 
@@ -309,12 +320,13 @@ Further research into *why* some countries have such different proportions of da
 * Determine the rate of AIS adoption by country and add this into the model to account for additional variation 
 * Conduct an interrupted time series study to investigate the impact of COVID on dark fishing vessel proportions by country, as this is a potential confounder 
 
-This analysis relies on the assumptions and limitations of the Paolo et al 2024 study. 
+This analysis relies on the assumptions and limitations of the Paolo et al 2024 study.  (relies on assumptions from the likely fishing classification)
 We do not account for: 
 * AIS coverage increases (mediator)
 * Satellite coverage, which may not be equal across all countries and does not sample most of the open ocean. There was also a Sentinel-1B failure in December 2021. (not a confounder but might impact the response variable, the proportion of dark vessels)
 * Impact of COVID-19 on all worldwide fishing (potential confounder)
 * Small vessel fleets, as SAR does not capture vessels under 15m (mediator)
+
 
 
 Contested areas excluded (any joint/disputed claims, GIB, ESH)
