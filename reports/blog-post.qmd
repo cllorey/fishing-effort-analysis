@@ -12,9 +12,15 @@ format: html
 
 Despite rapidly accelerating technology and tracking capabilities, we still know relatively little about human activity at sea. A 2024 study by Paolo et al. found that about 75% of the world's industrial fishing vessels are not publicly tracked, with much of this untracked activity occurring in South Asia, Southeast Asia, and Africa.[^1] Every country has different requirements for public tracking of its vessels, with some known for having relatively great coverage (such as the European Union) and some known for having relatively weak coverage (such as the United States)[^2]. Many nations use Automatic Identification Systems (AIS) to publicly track their vessels, but coverage extent, adoption rates, and enforcement vary greatly from country to country. 
 
+**
+Ultimately, we don't know how much the occurrence of dark vessels can be attributed to AIS coverage or determine how much dark vessel presence can be attributed to AIS coverage versus IUU fishing.
+
+
 Using Global Fishing Watch vessel detection data from 139 countries between 2017 to 2025[^3] and after accounting for GDP per capita and vessel density (as a proxy for AIS reception quality), this analysis asks whether government effectiveness (as measured by the World Bank's Worldwide Governance Indicators)[^4] is associated with the prevalence of dark fishing vessels. **Dark fishing vessels** are defined here as vessels detected by synthetic-aperture radar (SAR) and classified as "likely fishing" per the Paolo et al. (2024) neural-net classification approach that **do not** broadcast AIS positioning and are therefore not publicly tracked. 
 
-This question is relevant to the ongoing global investigation into the nature of illegal, unreported, and unregulated (IUU) fishing, which continues to pose a threat to livelihoods, food security, fishery-dependent economies, and the environment.[^5] By looking at government effectiveness and dark fishing vessel proportions around the world, we hope to gain insight into factors that may impact global fishing transparency. This analysis also builds off Paolo et al. (2024), which looked at SAR detections of dark vessels from 2017-2021.[^1] By looking at the full range of available SAR data from 2017 to 2025, we reveal interesting new trends that have occurred since the publication of Paolo et al. 
+This question is relevant to the ongoing global investigation into the nature of illegal, unreported, and unregulated (IUU) fishing, which continues to pose a threat to livelihoods, food security, fishery-dependent economies, and the environment.[^5] By looking at government effectiveness and dark fishing vessel proportions around the world, we hope to gain insight into factors that may impact global fishing transparency. 
+
+This analysis also builds off Paolo et al. (2024), which looked at SAR detections of dark vessels from 2017-2021.[^1] By looking at the full range of available SAR data from 2017 to 2025, we reveal interesting new trends that have occurred since the publication of Paolo et al. 
 
 [^1]: Paolo, Fernando S., David Kroodsma, Jennifer Raynor, et al. “Satellite Mapping Reveals Extensive Industrial Activity at Sea.” Nature 625, no. 7993 (2024): 85–91. [https://doi.org/10.1038/s41586-023-06825-8](https://doi.org/10.1038/s41586-023-06825-8).
 
@@ -40,13 +46,13 @@ This question is relevant to the ongoing global investigation into the nature of
 
 
 ### Data & Methods
-SAR detections of publicly tracked and non-publicly tracked vessels classified as "likely fishing" between 2017 and 2025 were retrieved from [Global Fishing Watch](https://globalfishingwatch.org/our-apis/) using the 4Wings API. AIS-detected vessel presence hours data from 2025 was also retrieved using the 4Wings API. Global Fishing Watch obtains SAR imagery from the [Copernicus Sentinel-1 mission of the European Space Agency (ESA)](https://sentinel.esa.int/web/sentinel/), and AIS data (used to match SAR detections with known vessel locations) from satellite providers ORBCOMM and Spire.[^3] 
+SAR detections of publicly tracked and non-publicly tracked vessels classified as "likely fishing" between 2017 and 2025 were retrieved from [Global Fishing Watch](https://globalfishingwatch.org/our-apis/) using the 4Wings API. This year range was chosen because 2017 is the first year for which Global Fishing Watch SAR data is available, and 2025 is the last complete year of data. AIS-detected vessel presence hours data from 2025 was also retrieved using the 4Wings API. Global Fishing Watch obtains SAR imagery from the [Copernicus Sentinel-1 mission of the European Space Agency (ESA)](https://sentinel.esa.int/web/sentinel/), and AIS data (used to match SAR detections with known vessel locations) from satellite providers ORBCOMM and Spire.[^3] 
 
 Once raw SAR counts and vessel presence hours were retrieved for each EEZ (excluding contested/jointly claimed areas) using its Marine Regions identifier (MRGID), they were aggregated to the sovereign-state level using the ISO_SOV1 field from the Marine Regions World EEZ v12 dataset.[^6] SAR counts were pooled across 2017-2025 into one row per country, with a column for untracked vessel detections (`fish_unmatched`), tracked vessel detections (`fish_matched`), and total vessel detections (`total`).
 
 Vessel presence data was joined with EEZ area (km²) from the Marine Regions World EEZ v12 dataset[^6] to calculate vessel density (hours per km²) at the country level (total hours divided by total EEZ area). We then took the log of the vessel density for use in the model. The year 2025 was chosen as a proxy for density across 2017-2025, and assumes vessel density has remained relatively consistent over the years. Further study would be needed to verify this assumption. 
 
-Worldwide Governance Indicator data on government effectiveness between 2017 and 2025 was downloaded from the World Bank[^7], and averaged across years. The "governance estimate" indicator was chosen for this analysis for its practical use advantages in regression and analysis.[^8]
+Worldwide Governance Indicator (WGI) data on government effectiveness between 2017 and 2025 was downloaded from the World Bank[^7], and averaged across years. The "governance estimate" indicator was chosen for this analysis for its practical use advantages in regression and analysis.[^8]
 
 Data on GDP per capita between 2017 and 2025 was accessed through the World Bank {WDI} R package.[^9] We averaged across years and took the log of the GDP for use in the model.
 
@@ -88,7 +94,7 @@ ggplot(sar_top, aes(x = year, y = dark_vessel_prop, color = country)) +
   labs(title = "Dark fishing vessel proportions, top 10 countries by SAR detections (2017-2025)", color = "Country", x = "Year", y = "Proportion of dark fishing vessels")
 ```
 
-*Figure 1:*
+*Figure 1: Dark fishing vessel proportions over time for the ten countries with the most total SAR fishing detections (both matched and unmatched) between 2017 and 2025. The top green line is North Korea: Because they do not use AIS, their dark vessel share is consistenly ~.99. Norway, on the other hand, has the lowest dark fishing vessel proportion out of this group of nations. China's dark vessel proportion (red line) began steadily declining in 2021, and has been less than that of the United States since at least 2017. The United States has the third highest dark vessel share out of this group of prolific fishers.* 
 
 ```{r}
 #| code-fold: true
@@ -197,7 +203,7 @@ H_A: \beta_1 \neq 0
 $$
 
 #### Model 1: Simple 
-Our first model looks at the unadjusted relationship between government effectiveness and dark vessels. 
+Our first model looks at the unadjusted relationship between government effectiveness and dark vessels (n = 139). 
 
 $$
 \begin{aligned}
@@ -229,7 +235,7 @@ exp(confint.default(model_1_quasi))
 ```
 
 #### Model 2: Vessel Density and GDP Per Capita 
-The second model tests the hypothesis: it looks at the relationship between government effectiveness and dark vessels after accounting for vessel density (as a proxy for AIS reception quality) and GDP per capita.
+The second model tests the hypothesis: it looks at the relationship between government effectiveness and dark vessels after accounting for vessel density (as a proxy for AIS reception quality) and GDP per capita. The sample size for this model is 136, as three countries (North Korea, Taiwan, and Eritrea) do not have GDP data and were excluded.
 
 $$
 \begin{aligned}
@@ -288,5 +294,19 @@ Interestingly, in Model 2, GDP per capita still had a strong negative associatio
 
 Vessel density was also slightly negatively associated with dark vessel odds: for each 1-unit increase in the log(density), the odds of a vessel being dark decreased by 15% (OR = 0.85, 95% CI 0.80-0.91, p < 0.001).
 
-### Discussion, Limitations, and Future Directions 
+### Discussion
 
+In Model 1, government effectiveness appears to have a strong negative association with the odds of dark fishing vessels, but once density and GDP are accounted for in Model 2, this association is no longer present. Differences in country-level AIS requirements may better explain dark fishing vessel prevalence than the variables modeled above.
+We indirectly measure critical AIS-related information (such as regulatory and reception quality data) through proxies (GDP and density, respectively) that are already correlated with (and therefore hard to separate from) our explanatory variable, and/or are simply not effective predictors. 
+
+#### Limitations 
+National AIS carriage requirements vary by country and were not directly modeled. A better model would find a way to incorporate AIS regulations by country (e.g., in the form of a categorical variable or an index measuring AIS regulation strictness). 
+This analysis relies on the assumptions and limitations of the Paolo et al 2024 study, such as the soundness of its ‘likely fishing’ neural-net classification approach, and that SAR a) does not capture vessels under 15 meters, and b) does not sample most of the open ocean. In addition, we also rely on the many limitations of the World Bank’s World Governance and World Development Indicators. 
+Lastly, GDP per capita was missing for North Korea, Taiwan, and Eritrea, and they were left out of Model 2 as a result (n = 136 vs 139). We did not perform a sensitivity analysis to determine the effect this had on the model. North Korea is a particularly interesting case study because it does not use AIS and therefore  has an extremely high dark vessel proportion (~99%). As a next step, we recommend conducting a sensitivity analysis to determine if this exclusion had a measurable impact on the model.
+
+#### Future Research
+* Look at other WGI indicators besides government effectiveness (such as “Rule of Law,” “Control of Corruption,” or “Regulatory Quality”).
+* Include foreign fishing fleets as another predictor.
+* Conduct a global review of AIS policy so that country-level AIS requirements can be modeled.
+* Find better way to account for AIS reception quality. Papers exist on the topic, but none with readily available or open access data. 
+* Try a different statistical model such as beta regression. 
