@@ -147,17 +147,23 @@ window.Quarto = {
 </header>
 
 
-<p><img src="../images/northeast-fishing-boats.jpg" class="img-fluid quarto-figure quarto-figure-center" alt="Northeast fishing boats" width="600"> <a href="https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018">NOAA Fisheries</a></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../images/northeast-fishing-boats.jpg" class="img-fluid figure-img" alt="Northeast fishing boats" width="600"></p>
+<figcaption><a href="https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018"></a></figcaption>
+</figure>
+</div>
+<p><a href="https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018">NOAA Fisheries</a></p>
 <section id="background" class="level3">
 <h3 class="anchored" data-anchor-id="background">Background</h3>
-<p>Despite rapidly accelerating technology and tracking capabilities, we still know relatively little about human activity at sea. A 2024 study by Paolo et al.&nbsp;found that about 75% of the world’s industrial fishing vessels are not publicly tracked, with much of this untracked activity occurring in South Asia, Southeast Asia, and Africa.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> Every country has different requirements for public tracking of its vessels, with some known for having relatively great coverage (such as the European Union) and some known for having relatively weak coverage (such as the United States)<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>. Many nations use Automatic Identification Systems (AIS) to publicly track their vessels, but coverage extent, adoption rates, and enforcement vary greatly from country to country. Ultimately, we don’t what proportion of dark vessel presence can be attributed to actual illicit activity at sea (such as illegal, unreported, and unregulated (IUU) fishing), and what proportion can be attributed to a simple lack of AIS adoption and coverage.</p>
+<p>Despite rapidly accelerating technology and tracking capabilities, we still know relatively little about human activity at sea. A 2024 study in <em>Nature</em> by Paolo et al.&nbsp;found that about 75% of the world’s industrial fishing vessels are not publicly tracked, with much of this untracked activity occurring in South Asia, Southeast Asia, and Africa.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> Every country has different requirements for public tracking of its vessels, with some known for having relatively great coverage (such as those in the European Union) and some known for having relatively weak coverage (such as the United States)<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>. Many nations use Automatic Identification Systems (AIS) to publicly track their vessels, but coverage extent, adoption rates, and enforcement vary greatly from country to country. Ultimately, we don’t know what proportion of dark vessel presence can be attributed to actual illicit activity at sea (such as illegal, unreported, and unregulated (IUU) fishing), and what proportion can be attributed to a simple lack of AIS adoption and coverage.</p>
 <p>Using Global Fishing Watch vessel detection data from 139 countries between 2017 to 2025<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> and after accounting for GDP per capita and vessel density (as a proxy for AIS reception quality), this analysis asks whether government effectiveness (as measured by the World Bank’s Worldwide Governance Indicators)<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a> is associated with the prevalence of dark fishing vessels. <strong>Dark fishing vessels</strong> are defined here as vessels detected by synthetic-aperture radar (SAR) and classified as “likely fishing” per the Paolo et al.&nbsp;(2024) neural-net classification approach that <strong>do not</strong> broadcast AIS positioning and are therefore not publicly tracked.</p>
 <p>This question is relevant to the ongoing global investigation into the nature of IUU fishing, which continues to pose a threat to livelihoods, food security, fishery-dependent economies, and the environment.<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a> By looking at government effectiveness and dark fishing vessel proportions around the world, we hope to gain insight into factors that may impact global fishing transparency.</p>
-<p>This analysis also builds off Paolo et al.&nbsp;(2024), which looked at SAR detections of dark vessels from 2017-2021.<a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a> By looking at the full range of available SAR data from 2017 to 2025, we reveal interesting new trends that have occurred since the publication of Paolo et al.&nbsp;</p>
+<p>This analysis also builds off Paolo et al.&nbsp;(2024), which looked at SAR detections of dark vessels from 2017-2021.<a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a> By looking at the full range of available SAR data from 2017 to 2025, we reveal interesting new trends that have occurred since the initial publication.</p>
 </section>
 <section id="data-methods" class="level3">
 <h3 class="anchored" data-anchor-id="data-methods">Data &amp; Methods</h3>
-<p>SAR detections of publicly tracked and non-publicly tracked vessels classified as “likely fishing” between 2017 and 2025 were retrieved from <a href="https://globalfishingwatch.org/our-apis/">Global Fishing Watch</a> using the 4Wings API. This year range was chosen because 2017 is the first year for which Global Fishing Watch SAR data is available, and 2025 is the last complete year of data. AIS-detected vessel presence hours data from 2025 was also retrieved using the 4Wings API. Global Fishing Watch obtains SAR imagery from the <a href="https://sentinel.esa.int/web/sentinel/">Copernicus Sentinel-1 mission of the European Space Agency (ESA)</a>, and AIS data (used to match SAR detections with known vessel locations) from satellite providers ORBCOMM and Spire.<a href="#fn7" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>7</sup></a></p>
+<p>SAR detections of publicly tracked and non-publicly tracked vessels classified as “likely fishing” between 2017 and 2025 were retrieved from Global Fishing Watch using the 4Wings API. This date range was chosen because 2017 is the first year for which Global Fishing Watch SAR data is available, and 2025 is the last complete year of SAR data. AIS-detected vessel presence hours from 2025 were also retrieved using the 4Wings API. Global Fishing Watch obtains SAR imagery from the Copernicus Sentinel-1 mission of the European Space Agency (ESA), and AIS data (used to track vessel presence and match SAR detections with known vessel locations) from satellite providers ORBCOMM and Spire.<a href="#fn7" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>7</sup></a></p>
 <p>Once raw SAR counts and vessel presence hours were retrieved for each EEZ (excluding contested/jointly claimed areas) using its Marine Regions identifier (MRGID), they were aggregated to the sovereign-state level using the ISO_SOV1 field from the Marine Regions World EEZ v12 dataset.<a href="#fn8" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>8</sup></a> SAR counts were pooled across 2017-2025 into one row per country, with a column for untracked vessel detections (<code>fish_unmatched</code>), tracked vessel detections (<code>fish_matched</code>), and total vessel detections (<code>total</code>).</p>
 <p>Vessel presence data was joined with EEZ area (km²) from the Marine Regions World EEZ v12 dataset<a href="#fn9" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>9</sup></a> to calculate vessel density (hours per km²) at the country level (total hours divided by total EEZ area). We then took the log of the vessel density for use in the model. The year 2025 was chosen as a proxy for density across 2017-2025, and assumes vessel density has remained relatively consistent over the years. Further study would be needed to verify this assumption.</p>
 <p>Worldwide Governance Indicator (WGI) data on government effectiveness between 2017 and 2025 was downloaded from the World Bank<a href="#fn10" class="footnote-ref" id="fnref10" role="doc-noteref"><sup>10</sup></a>, and averaged across years. The “governance estimate” indicator was chosen for this analysis for its practical use advantages in regression and analysis.<a href="#fn11" class="footnote-ref" id="fnref11" role="doc-noteref"><sup>11</sup></a></p>
@@ -172,15 +178,14 @@ window.Quarto = {
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">total_all =</span> <span class="fu">sum</span>(total, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span> </span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(total_all, <span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span> </span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(sov)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>sar_top <span class="ot">&lt;-</span> sar_plot <span class="sc">|&gt;</span> <span class="fu">filter</span>(sov <span class="sc">%in%</span> top_10)</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot dark fishing vessel proportions</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(sar_top, <span class="fu">aes</span>(<span class="at">x =</span> year, <span class="at">y =</span> dark_vessel_prop, <span class="at">color =</span> country)) <span class="sc">+</span> </span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylim</span>(<span class="dv">0</span>, <span class="dv">1</span>) <span class="sc">+</span> </span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Dark fishing vessel proportions, top 10 countries by SAR detections (2017-2025)"</span>, <span class="at">color =</span> <span class="st">"Country"</span>, <span class="at">x =</span> <span class="st">"Year"</span>, <span class="at">y =</span> <span class="st">"Proportion of dark fishing vessels"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>sar_top <span class="ot">&lt;-</span> sar_plot <span class="sc">|&gt;</span> <span class="fu">filter</span>(sov <span class="sc">%in%</span> top_10)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot dark fishing vessel proportions</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(sar_top, <span class="fu">aes</span>(<span class="at">x =</span> year, <span class="at">y =</span> dark_vessel_prop, <span class="at">color =</span> country)) <span class="sc">+</span> </span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylim</span>(<span class="dv">0</span>, <span class="dv">1</span>) <span class="sc">+</span> </span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Dark fishing vessel proportions, top 10 countries by SAR detections (2017-2025)"</span>, <span class="at">color =</span> <span class="st">"Country"</span>, <span class="at">x =</span> <span class="st">"Year"</span>, <span class="at">y =</span> <span class="st">"Proportion of dark fishing vessels"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -190,7 +195,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p><em>Figure 1: Dark fishing vessel proportions over time for the ten countries with the most total SAR fishing detections (both matched and unmatched) between 2017 and 2025. The top green line is North Korea: Because they do not use AIS, their dark vessel share is consistenly ~.99. Norway, on the other hand, has the lowest dark fishing vessel proportion out of this group of nations. China’s dark vessel proportion (red line) began steadily declining in 2021, and has been less than that of the United States since at least 2017. The United States has the third highest dark vessel share out of this group of prolific fishers.</em></p>
+<p><em>Figure 1: Dark fishing vessel proportions over time for the ten countries with the most total SAR fishing detections (both matched and unmatched) between 2017 and 2025. The top green line is North Korea: because they do not use AIS, their dark vessel share is consistenly ~.99. Conversely, Norway has the lowest dark fishing vessel proportion out of this group of nations. China’s dark vessel proportion (red line) began steadily declining in 2021, and has been less than that of the United States since at least 2017. The United States has the third highest dark vessel share out of this group of prolific fishers.</em></p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -224,10 +229,10 @@ window.Quarto = {
 <p><em>Figure 2: This is an updated version of the plot created by Paolo et al.&nbsp;Extended Data Fig. 5,<a href="#fn13" class="footnote-ref" id="fnref13" role="doc-noteref"><sup>13</sup></a> where they plot leading nations with most fishing and non-fishing vessel activity and examine the proportion of publicly versus not publicly tracked vessels. Here we focus just on leading nations with the most fishing activity (determined by the most SAR detections). When looking at data from 2017 to 2025, we get a very different list of leading nations compared to Paolo et al.&nbsp;In both plots, China leads in the amount of fishing activity. Note: these counts are detections summed across 9 years, not unique vessels. The same vessel can be detected multiple times.</em></p>
 <section id="theorized-causal-relationships" class="level4">
 <h4 class="anchored" data-anchor-id="theorized-causal-relationships">Theorized Causal Relationships</h4>
-<div id="fig-chart" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="DAG diagram">
+<div id="fig-chart" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-chart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="../images/eds-222-final-dag.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="DAG diagram">
+<img src="../images/eds-222-final-dag.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%" alt="">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-chart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: DAG diagram
@@ -235,7 +240,13 @@ Figure&nbsp;1: DAG diagram
 </figure>
 </div>
 <p><em>Figure 3: DAG diagram</em></p>
-<p><strong>We want to relationship between government effectiveness and the proportion of dark fishing vessels in a country’s waters.</strong> We theorize that the following variables are at play: * <strong>Dark fishing vessel prevalence:</strong> our response variable, in the form of vessel counts. * <strong>Government effectiveness:</strong> our explanatory variable, measured as a governance estimate on scale from about −2.5 to 2.5. We theorize that stronger governance leads to fewer dark vessels. * <strong>Vessel density:</strong> A confounding variable that, when included, may help account for the effect each country has on dark vessel proportion. Here we use vessel density as a proxy for AIS reception quality, under the assumption that EEZs with high vessel density have worse AIS reception quality, as high vessel density can cause gaps in transmission.<a href="#fn14" class="footnote-ref" id="fnref14" role="doc-noteref"><sup>14</sup></a> We theorize that poor AIS reception would lead to more dark vessels. * <strong>GDP per capita:</strong> Another confounding variable that may also help account for the effect each country has on dark vessel proportion. We assume that countries with high GDP have more technological capacity to adopt, implement, and enforce AIS requirements, thereby leading to fewer dark fishing vessels.</p>
+<p><strong>We want to examine the relationship between government effectiveness and the proportion of dark fishing vessels in a country’s waters.</strong> We theorize that the following variables are at play:</p>
+<ul>
+<li><strong>Dark fishing vessel prevalence:</strong> our response variable, in the form of vessel counts.</li>
+<li><strong>Government effectiveness:</strong> our explanatory variable, measured as a governance estimate on scale from −2.5 to 2.5. We theorize that stronger governance leads to fewer dark vessels.</li>
+<li><strong>Vessel density:</strong> A confounding variable that, when included, may help account for the effect each country has on dark vessel proportion. Here we use vessel density as a proxy for AIS reception quality, under the assumption that EEZs with high vessel density have worse AIS reception quality, as high vessel density can cause gaps in transmission.<a href="#fn14" class="footnote-ref" id="fnref14" role="doc-noteref"><sup>14</sup></a> We theorize that poor AIS reception would lead to more dark vessels.</li>
+<li><strong>GDP per capita:</strong> Another confounding variable that may also help account for the effect each country has on dark vessel proportion. We assume that countries with high GDP have more technological capacity to adopt, implement, and enforce AIS requirements, thereby leading to fewer dark fishing vessels.</li>
+</ul>
 </section>
 <section id="predictor-variable-distributions" class="level4">
 <h4 class="anchored" data-anchor-id="predictor-variable-distributions">Predictor Variable Distributions</h4>
@@ -259,7 +270,7 @@ Figure&nbsp;1: DAG diagram
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p><em>Figure 4: Average GDP per capita is heavily right skewed. To account for this, we will use the log-transformed values of GDP our model.</em></p>
+<p><em>Figure 4: Average GDP per capita is heavily right skewed. To account for this, we will use the log-transformed values of GDP for our model.</em></p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -280,7 +291,7 @@ Figure&nbsp;1: DAG diagram
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p><em>Figure 5: Vessel density is also severely right skewed. As such, we will use the log-transformed values of vessel density our model.</em></p>
+<p><em>Figure 5: Vessel density is also severely right skewed. As such, we will use the log-transformed values of vessel density for our model.</em></p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -300,7 +311,7 @@ Figure&nbsp;1: DAG diagram
 </section>
 <section id="statistical-model" class="level3">
 <h3 class="anchored" data-anchor-id="statistical-model">Statistical Model</h3>
-<p>A grouped binomial logistic regression model was chosen to evaluate the relationship between the proportion of dark vessels (using count data) and government effectiveness. We chose this model given our access to vessel count data and because this model weights countries by their vessel counts (which differ greatly from country to country).</p>
+<p>A grouped binomial logistic regression model was chosen to evaluate the relationship between the proportion of dark vessels (using count data) and government effectiveness. We chose this model given our access to vessel count data and because it weights countries by their vessel counts (which differ greatly from country to country).</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -308,7 +319,12 @@ Figure&nbsp;1: DAG diagram
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(model_data, <span class="fu">aes</span>(<span class="at">x =</span> wgi, <span class="at">y =</span> dark_vessel_prop)) <span class="sc">+</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>) <span class="sc">+</span> </span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ylim</span>(<span class="dv">0</span>, <span class="dv">1</span>) <span class="sc">+</span> </span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>) <span class="sc">+</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Government Effectiveness (WGI, 2017-2025 average)"</span>,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Proportion of dark fishing vessels"</span>, </span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Dark fishing vessel share vs. government effectiveness"</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stderr">
 <pre><code>`geom_smooth()` using formula = 'y ~ x'</code></pre>
@@ -319,21 +335,6 @@ Figure&nbsp;1: DAG diagram
 <p><img src="blog-post_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
-</div>
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Government Effectiveness (WGI, 2017-2025 average)"</span>,</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Proportion of dark fishing vessels"</span>, </span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Dark fishing vessel share vs. government effectiveness"</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>&lt;ggplot2::labels&gt;List of 3
- $ x    : chr "Government Effectiveness (WGI, 2017-2025 average)"
- $ y    : chr "Proportion of dark fishing vessels"
- $ title: chr "Dark fishing vessel share vs. government effectiveness"
- - attr(*, "class")= chr "gg"</code></pre>
 </div>
 </div>
 <p><em>Figure 7: Hypothesis visualization with a line of best fit</em></p>
@@ -358,17 +359,17 @@ Y &amp;\sim \text{Binomial}(n,\, p) \\
 \end{aligned}
 \]</span></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Model 1: </span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>model_1 <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">cbind</span>(fish_unmatched, fish_matched) <span class="sc">~</span> wgi, <span class="at">family=</span><span class="fu">binomial</span>(<span class="at">link=</span><span class="st">'logit'</span>), <span class="at">data =</span> model_data) </span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Check for overdispersion with Pearson chi-squared dispersion ratio</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">"Dispersion (φ):"</span>, <span class="fu">sum</span>(<span class="fu">residuals</span>(model_1, <span class="at">type =</span> <span class="st">"pearson"</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">df.residual</span>(model_1)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Model 1: </span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>model_1 <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">cbind</span>(fish_unmatched, fish_matched) <span class="sc">~</span> wgi, <span class="at">family=</span><span class="fu">binomial</span>(<span class="at">link=</span><span class="st">'logit'</span>), <span class="at">data =</span> model_data) </span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Check for overdispersion with Pearson chi-squared dispersion ratio</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">"Dispersion (φ):"</span>, <span class="fu">sum</span>(<span class="fu">residuals</span>(model_1, <span class="at">type =</span> <span class="st">"pearson"</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">df.residual</span>(model_1)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "Dispersion (φ): 8729.54294180441"</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Correct for overdispersion with quasi-binomial</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>model_1_quasi <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">cbind</span>(fish_unmatched, fish_matched) <span class="sc">~</span> wgi, <span class="at">family=</span><span class="fu">quasibinomial</span>(<span class="at">link=</span><span class="st">'logit'</span>), <span class="at">data =</span> model_data) </span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_1_quasi)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Correct for overdispersion with quasi-binomial</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>model_1_quasi <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">cbind</span>(fish_unmatched, fish_matched) <span class="sc">~</span> wgi, <span class="at">family=</span><span class="fu">quasibinomial</span>(<span class="at">link=</span><span class="st">'logit'</span>), <span class="at">data =</span> model_data) </span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_1_quasi)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
 Call:
@@ -390,24 +391,11 @@ AIC: NA
 
 Number of Fisher Scoring iterations: 5</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Odds ratios</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(model_1_quasi))   </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>(Intercept)         wgi 
-  3.8423913   0.4486193 </code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Confidence intervals</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">confint.default</span>(model_1_quasi))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>                2.5 %    97.5 %
-(Intercept) 3.1615373 4.6698708
-wgi         0.3769854 0.5338649</code></pre>
-</div>
 </div>
 </section>
 <section id="model-2-vessel-density-and-gdp-per-capita" class="level4">
 <h4 class="anchored" data-anchor-id="model-2-vessel-density-and-gdp-per-capita">Model 2: Vessel Density and GDP Per Capita</h4>
-<p>The second model tests the hypothesis: it looks at the relationship between government effectiveness and dark vessels after accounting for vessel density (as a proxy for AIS reception quality) and GDP per capita. The sample size for this model is 136, as three countries (North Korea, Taiwan, and Eritrea) do not have GDP data and were excluded.</p>
+<p>The second model tests the hypothesis. It looks at the relationship between government effectiveness and dark vessels after accounting for the log of vessel density (as a proxy for AIS reception quality) and the log of average GDP per capita. The sample size for this model is 136, as three countries (North Korea, Taiwan, and Eritrea) do not have GDP data and were excluded.</p>
 <p><span class="math display">\[
 \begin{aligned}
 Y &amp;\sim \text{Binomial}(n,\, p) \\
@@ -418,17 +406,17 @@ Y &amp;\sim \text{Binomial}(n,\, p) \\
 \end{aligned}
 \]</span></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Model 2</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>model_2 <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">cbind</span>(fish_unmatched, fish_matched) <span class="sc">~</span> wgi <span class="sc">+</span> log_density <span class="sc">+</span> log_gdp, <span class="at">family=</span><span class="fu">binomial</span>(<span class="at">link=</span><span class="st">'logit'</span>), <span class="at">data =</span> model_data) </span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Check for overdispersion with Pearson chi-squared dispersion ratio</span></span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">"Dispersion (φ):"</span>, <span class="fu">sum</span>(<span class="fu">residuals</span>(model_2, <span class="at">type =</span> <span class="st">"pearson"</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">df.residual</span>(model_2)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Model 2</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>model_2 <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">cbind</span>(fish_unmatched, fish_matched) <span class="sc">~</span> wgi <span class="sc">+</span> log_density <span class="sc">+</span> log_gdp, <span class="at">family=</span><span class="fu">binomial</span>(<span class="at">link=</span><span class="st">'logit'</span>), <span class="at">data =</span> model_data) </span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Check for overdispersion with Pearson chi-squared dispersion ratio</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">paste</span>(<span class="st">"Dispersion (φ):"</span>, <span class="fu">sum</span>(<span class="fu">residuals</span>(model_2, <span class="at">type =</span> <span class="st">"pearson"</span>)<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">df.residual</span>(model_2)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "Dispersion (φ): 7512.53633843789"</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Correct for overdispersion with quasi-binomial</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>model_2_quasi <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">cbind</span>(fish_unmatched, fish_matched) <span class="sc">~</span> wgi <span class="sc">+</span> log_density <span class="sc">+</span> log_gdp, <span class="at">family=</span><span class="fu">quasibinomial</span>(<span class="at">link=</span><span class="st">'logit'</span>), <span class="at">data =</span> model_data) </span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_2_quasi)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Correct for overdispersion with quasi-binomial</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>model_2_quasi <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">cbind</span>(fish_unmatched, fish_matched) <span class="sc">~</span> wgi <span class="sc">+</span> log_density <span class="sc">+</span> log_gdp, <span class="at">family=</span><span class="fu">quasibinomial</span>(<span class="at">link=</span><span class="st">'logit'</span>), <span class="at">data =</span> model_data) </span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_2_quasi)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
 Call:
@@ -453,25 +441,10 @@ AIC: NA
 
 Number of Fisher Scoring iterations: 5</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Odds ratios </span></span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(model_2_quasi))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code> (Intercept)          wgi  log_density      log_gdp 
-6651.9466272    1.0658549    0.8504090    0.4626959 </code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Confidence intervals</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">confint.default</span>(model_2_quasi))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>                  2.5 %        97.5 %
-(Intercept) 496.0829951 89195.5466538
-wgi           0.7323647     1.5512033
-log_density   0.7972981     0.9070577
-log_gdp       0.3487921     0.6137969</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check correlation between variables</span></span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>model_data <span class="sc">|&gt;</span> </span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(wgi, log_density, log_gdp) <span class="sc">|&gt;</span> </span>
-<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cor</span>(<span class="at">use =</span> <span class="st">"complete.obs"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check correlation between variables</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>model_data <span class="sc">|&gt;</span> </span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(wgi, log_density, log_gdp) <span class="sc">|&gt;</span> </span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cor</span>(<span class="at">use =</span> <span class="st">"complete.obs"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                  wgi log_density   log_gdp
 wgi         1.0000000   0.3576232 0.8657917
@@ -485,12 +458,12 @@ log_gdp     0.8657917   0.4056150 1.0000000</code></pre>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>(model_1_quasi, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>, <span class="at">conf.int =</span> <span class="cn">TRUE</span>, <span class="at">conf.method =</span> <span class="st">"Wald"</span>) <span class="sc">|&gt;</span>  <span class="fu">mutate</span>(<span class="at">model =</span> <span class="st">"Model 1 (WGI only)"</span>),</span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>(model_2_quasi, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>, <span class="at">conf.int =</span> <span class="cn">TRUE</span>, <span class="at">conf.method =</span> <span class="st">"Wald"</span>) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">model =</span> <span class="st">"Model 2 (+ density, GDP)"</span>)</span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span> </span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">!=</span> <span class="st">"(Intercept)"</span>) <span class="sc">|&gt;</span> </span>
-<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(model, term, estimate, conf.low, conf.high, p.value)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>(model_1_quasi, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>, <span class="at">conf.int =</span> <span class="cn">TRUE</span>, <span class="at">conf.method =</span> <span class="st">"Wald"</span>) <span class="sc">|&gt;</span>  <span class="fu">mutate</span>(<span class="at">model =</span> <span class="st">"Model 1 (WGI only)"</span>),</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>(model_2_quasi, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>, <span class="at">conf.int =</span> <span class="cn">TRUE</span>, <span class="at">conf.method =</span> <span class="st">"Wald"</span>) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">model =</span> <span class="st">"Model 2 (+ density, GDP)"</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span> </span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">!=</span> <span class="st">"(Intercept)"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(model, term, estimate, conf.low, conf.high, p.value)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 4 × 6
@@ -502,7 +475,7 @@ log_gdp     0.8657917   0.4056150 1.0000000</code></pre>
 4 Model 2 (+ density, GDP) log_gdp        0.463    0.347     0.611 3.85e- 7</code></pre>
 </div>
 </div>
-<p>Both initial binomial models were extremely overdispersed, (φ ≈ 8,730 for Model 1 and φ ≈ 7,513 for Model 2) thereby rendering their standard errors, p-values and confidence intervals invalid. We account for overdispersion with quasi-binomial models, which scale the expected variance to match the additional spread of the data while leaving coefficient estimates unchanged.<a href="#fn15" class="footnote-ref" id="fnref15" role="doc-noteref"><sup>15</sup></a></p>
+<p>Both initial binomial models were extremely overdispersed, (φ ≈ 8,730 for Model 1 and φ ≈ 7,513 for Model 2) thereby rendering their standard errors, p-values and confidence intervals unreliable for interpretation. We account for overdispersion with quasi-binomial models, which scale the expected variance to match the additional spread of the data while leaving coefficient estimates unchanged.<a href="#fn15" class="footnote-ref" id="fnref15" role="doc-noteref"><sup>15</sup></a></p>
 <p>In the simple model (Model 1, n = 139), for every 1-unit increase in government effectiveness, the odds of an SAR-detected vessel being dark decreases by ~55% (OR = 0.45, 95% CI 0.38-0.53, p &lt; 0.001).</p>
 <p>After accounting for vessel density and GDP per capita (Model 2, n = 136), the association between government effectiveness and dark vessels effectively disappears (OR = 1.07, 95% CI 0.73-1.55, p = 0.74). Based on these findings, we fail to reject the null hypothesis. We find no evidence that government effectiveness is associated with the likelihood of a SAR-detected fishing vessel being dark.</p>
 <p>Interestingly, in Model 2, GDP per capita still had a strong negative association with dark vessel odds. For each 1-unit increase in the log(GDP) per capita, the odds of a vessel being dark decreased by ~54% (OR = 0.46, 95% CI 0.35-0.61, p &lt; 0.001). However, because government effectiveness is strongly correlated with GDP per capita (r = 0.87), it is difficult to determine the independent association each predictor has with dark vessel odds.</p>
@@ -511,11 +484,10 @@ log_gdp     0.8657917   0.4056150 1.0000000</code></pre>
 </section>
 <section id="discussion" class="level3">
 <h3 class="anchored" data-anchor-id="discussion">Discussion</h3>
-<p>In Model 1, government effectiveness appears to have a strong negative association with the odds of dark fishing vessels, but once density and GDP are accounted for in Model 2, this association is no longer present. Differences in country-level AIS requirements may better explain dark fishing vessel prevalence than the variables modeled above. We indirectly measure critical AIS-related information (such as regulatory and reception quality data) through proxies (GDP and density, respectively) that are already correlated with (and therefore hard to separate from) our explanatory variable, and/or are simply not effective predictors.</p>
-<section id="limitations" class="level4">
-<h4 class="anchored" data-anchor-id="limitations">Limitations</h4>
-<p>National AIS carriage requirements vary by country and were not directly modeled. A better model would find a way to incorporate AIS regulations by country (e.g., in the form of a categorical variable or an index measuring AIS regulation strictness). This analysis relies on the assumptions and limitations of the Paolo et al 2024 study, such as the soundness of its ‘likely fishing’ neural-net classification approach, and that SAR a) does not capture vessels under 15 meters, and b) does not sample most of the open ocean. In addition, we also rely on the many limitations of the World Bank’s World Governance and World Development Indicators. Lastly, GDP per capita was missing for North Korea, Taiwan, and Eritrea, and they were left out of Model 2 as a result (n = 136 vs 139). We did not perform a sensitivity analysis to determine the effect this had on the model. North Korea is a particularly interesting case study because it does not use AIS and therefore has an extremely high dark vessel proportion (~99%). As a next step, we recommend conducting a sensitivity analysis to determine if this exclusion had a measurable impact on the model.</p>
-</section>
+<p>In Model 1, government effectiveness appears to have a strong negative association with the odds of dark fishing vessels, but once density and GDP are accounted for in Model 2, this association is no longer present. Differences in country-level AIS requirements may better explain dark fishing vessel prevalence than the variables modeled above.</p>
+<p>We indirectly measure critical AIS-related information (such as regulatory and reception quality data) through proxies (GDP and density, respectively) that are already correlated with (and therefore hard to separate from) our explanatory variable, and/or are simply not effective predictors. National AIS carriage requirements vary by country and were not directly modeled. A better model would find a way to incorporate AIS regulations by country (e.g., in the form of a categorical variable or an index measuring AIS regulation strictness).</p>
+<p>This analysis relies on the assumptions and limitations of the Paolo et al 2024 study, such as the soundness of its ‘likely fishing’ neural-net classification approach, and that SAR a) does not capture vessels under 15 meters, and b) does not sample most of the open ocean. In addition, we also rely on the many limitations of the World Bank’s World Governance and World Development Indicators.</p>
+<p>Lastly, GDP per capita was missing for North Korea, Taiwan, and Eritrea, and they were left out of Model 2 as a result (n = 136 vs 139). We did not perform a sensitivity analysis to determine the effect this had on the model. North Korea is a particularly interesting case study because it does not use AIS and therefore has an extremely high dark vessel proportion (~99%). As a next step, we recommend conducting a sensitivity analysis to determine if this exclusion had a measurable impact on the model.</p>
 <section id="future-research" class="level4">
 <h4 class="anchored" data-anchor-id="future-research">Future Research</h4>
 <ul>
@@ -533,7 +505,7 @@ log_gdp     0.8657917   0.4056150 1.0000000</code></pre>
 
 <ol>
 <li id="fn1"><p>Paolo, Fernando S., David Kroodsma, Jennifer Raynor, et al.&nbsp;“Satellite Mapping Reveals Extensive Industrial Activity at Sea.” Nature 625, no. 7993 (2024): 85–91. <a href="https://doi.org/10.1038/s41586-023-06825-8">https://doi.org/10.1038/s41586-023-06825-8</a>.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn2"><p>https://usa.oceana.org/wp-content/uploads/sites/4/Transparency-at-Sea-The-U.S.-Lags-Behind-w-DOI86.pdf<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Oceana. “Transparency at Sea: the U.S. Lags Behind.” Report, April 2022. Accessed on [12/05/2026] from <a href="https://usa.oceana.org/wp-content/uploads/sites/4/Transparency-at-Sea-The-U.S.-Lags-Behind-w-DOI86.pdf">https://usa.oceana.org/wp-content/uploads/sites/4/Transparency-at-Sea-The-U.S.-Lags-Behind-w-DOI86.pdf</a><a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn3"><p>Global Fishing Watch. 2026, updated daily. 4Wings API v3, 2017-2025. Data set accessed 2026-12-05 at <a href="https://globalfishingwatch.org/our-apis/">https://globalfishingwatch.org/our-apis/</a>. 4Wings API v3 documentation accessed via <a href="https://globalfishingwatch.org/our-apis/documentation/docs/v3/4wings">https://globalfishingwatch.org/our-apis/documentation/docs/v3/4wings</a>.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn4"><p>Worldwide Governance Indicators, 2026 Update, World Bank. Government Effectiveness. <a href="https://www.worldbank.org/en/publication/worldwide-governance-indicators/documentation">https://www.worldbank.org/en/publication/worldwide-governance-indicators/documentation</a>. Accessed on [12/09/2026]<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn5"><p>​Wilcox, C., Mann, V., Cannard, T., Ford, J., Hoshino, E and Pascoe, S. 2021. A review of illegal, unreported and unregulated fishing issues and progress in the Asia-Pacific Fishery Commission region. Bangkok and Hobart, FAO.​ <a href="https://doi.org/10.4060/cb2640en">https://doi.org/10.4060/cb2640en</a><a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
@@ -544,7 +516,7 @@ log_gdp     0.8657917   0.4056150 1.0000000</code></pre>
 <li id="fn10"><p>Worldwide Governance Indicators, 2026 Update, World Bank. Government Effectiveness. <a href="https://www.worldbank.org/en/publication/worldwide-governance-indicators/documentation">https://www.worldbank.org/en/publication/worldwide-governance-indicators/documentation</a>. Accessed on [12/09/2026]<a href="#fnref10" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn11"><p>Worldwide Governance Indicators (WGI): Six Indicators, Data and Citation. CASRAI. November 6, 2026. <a href="https://casrai.org/guides/worldwide-governance-indicators">https://casrai.org/guides/worldwide-governance-indicators</a><a href="#fnref11" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn12"><p>Arel-Bundock, V. (2026). WDI: World Development Indicators and Other World Bank Data (R package version 2.8.0) [Computer software]. <a href="https://CRAN.R-project.org/package=WDI">https://CRAN.R-project.org/package=WDI</a><a href="#fnref12" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn13"><p>https://www.nature.com/articles/s41586-023-06825-8/figures/9<a href="#fnref13" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn13"><p>Paolo et al.&nbsp;Extended Data Fig. 5. <a href="https://www.nature.com/articles/s41586-023-06825-8/figures/9">https://www.nature.com/articles/s41586-023-06825-8/figures/9</a><a href="#fnref13" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn14"><p>Ford JH, Peel D, Kroodsma D, Hardesty BD, Rosebrock U, Wilcox C (2018) Detecting suspicious activities at sea based on anomalies in Automatic Identification Systems transmissions. PLoS ONE 13(8): e0201640. <a href="https://doi.org/10.1371/journal.pone.0201640">https://doi.org/10.1371/journal.pone.0201640</a><a href="#fnref14" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn15"><p>Gómez-Déniz, E et al.&nbsp;“Quasi-binomial zero-inflated regression model suitable for variables with bounded support.” Journal of applied statistics vol.&nbsp;47,12 2208-2229. 26 Dec.&nbsp;2019, <a href="https://doi.org/10.1080/02664763.2019.1707517">doi:10.1080/02664763.2019.1707517</a><a href="#fnref15" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
