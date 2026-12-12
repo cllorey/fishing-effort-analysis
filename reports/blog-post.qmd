@@ -129,7 +129,7 @@ These counts are detections summed across 9 years, not unique vessels (the same 
 * **Vessel density:** A confounding variable that, when included, may help account for the effect each country has on dark vessel proportion. Here we use vessel density as a proxy for AIS reception quality, under the assumption that EEZs with high vessel density have worse AIS reception quality, as high vessel density can cause gaps in transmission.[^11] We theorize that poor AIS reception would lead to more dark vessels. 
 * **GDP per capita:** Another confounding variable that may also help account for the effect each country has on dark vessel proportion. We assume that countries with high GDP have more technological capacity to adopt, implement, and enforce AIS requirements, thereby leading to fewer dark fishing vessels.  
 
-#### Predictor variable distributions 
+#### Predictor Variable Distributions 
 
 ```{r}
 #| code-fold: true
@@ -211,14 +211,11 @@ $$
 $$
 
 ```{r}
-#| code-fold: true
-#| echo: false
-
 # Model 1: 
 model_1 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi, family=binomial(link='logit'), data = model_data) 
 
 # Check for overdispersion with Pearson chi-squared dispersion ratio
-sum(residuals(model_1, type = "pearson")^2) / df.residual(model_1)
+print(paste("Dispersion (φ):", sum(residuals(model_1, type = "pearson")^2) / df.residual(model_1)))
 
 # Correct for overdispersion with quasi-binomial
 model_1_quasi <- glm(cbind(fish_unmatched, fish_matched) ~ wgi, family=quasibinomial(link='logit'), data = model_data) 
@@ -231,7 +228,7 @@ exp(coef(model_1_quasi))
 exp(confint.default(model_1_quasi))
 ```
 
-#### Model 2: Vessel density and GDP per capita 
+#### Model 2: Vessel Density and GDP Per Capita 
 The second model tests the hypothesis: it looks at the relationship between government effectiveness and dark vessels after accounting for vessel density (as a proxy for AIS reception quality) and GDP per capita.
 
 $$
@@ -246,14 +243,11 @@ $$
 $$
 
 ```{r}
-#| code-fold: true
-#| echo: false
-
 # Model 2
 model_2 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi + log_density + log_gdp, family=binomial(link='logit'), data = model_data) 
 
 # Check for overdispersion with Pearson chi-squared dispersion ratio
-sum(residuals(model_2, type = "pearson")^2) / df.residual(model_2)
+print(paste("Dispersion (φ):", sum(residuals(model_2, type = "pearson")^2) / df.residual(model_2)))
 
 # Correct for overdispersion with quasi-binomial
 model_2_quasi <- glm(cbind(fish_unmatched, fish_matched) ~ wgi + log_density + log_gdp, family=quasibinomial(link='logit'), data = model_data) 
@@ -265,18 +259,17 @@ exp(coef(model_2_quasi))
 # Confidence intervals
 exp(confint.default(model_2_quasi))
 
-# Check correlation between wgi and log_gdp 
+# Check correlation between variables
 model_data |> 
   select(wgi, log_density, log_gdp) |> 
   cor(use = "complete.obs")
 ```
 
 
-#### Comparing and interpreting the models
+#### Comparing and Interpreting the Models
 
 ```{r}
 #| code-fold: true
-
 bind_rows(
   tidy(model_1_quasi, exponentiate = TRUE, conf.int = TRUE, conf.method = "Wald") |>  mutate(model = "Model 1 (WGI only)"),
   tidy(model_2_quasi, exponentiate = TRUE, conf.int = TRUE, conf.method = "Wald") |> mutate(model = "Model 2 (+ density, GDP)")
@@ -297,54 +290,3 @@ Vessel density was also slightly negatively associated with dark vessel odds: fo
 
 ### Discussion, Limitations, and Future Directions 
 
-Differences in country-level AIS requirements may explain the high proportion of dark vessels.
-
-Caveat - the US uses VMS to track its vessels, it's just not public and therefore not transparent. US only requires AIS for vessels 65 ft and longer, and only requires it to be used within 12nm of shore. https://usa.oceana.org/reports/transparency-at-sea-the-u-s-lags-behind/
-
-Further research into *why* some countries have such different proportions of dark fishing vessels would be an interesting next step. 
-
-* Add country-level AIS requirements to the into the model 
-* Determine the rate of AIS adoption by country and add this into the model to account for additional variation 
-* Conduct an interrupted time series study to investigate the impact of COVID on dark fishing vessel proportions by country, as this is a potential confounder 
-
-This analysis relies on the assumptions and limitations of the Paolo et al 2024 study.  (relies on assumptions from the likely fishing classification)
-We do not account for: 
-* AIS coverage increases (mediator)
-* Satellite coverage, which may not be equal across all countries and does not sample most of the open ocean. There was also a Sentinel-1B failure in December 2021. (not a confounder but might impact the response variable, the proportion of dark vessels)
-* Impact of COVID-19 on all worldwide fishing (potential confounder)
-* Small vessel fleets, as SAR does not capture vessels under 15m (mediator)
-
-
-
-Contested areas excluded (any joint/disputed claims, GIB, ESH)
-PRK, TWN, ERI missing GDP
-Only using density from 2025, assume density has stayed relatively constant between 2017-2025. 
-
-Foreign fishing as another predictor
-include PRK, TWN, ERI 
-
-model 2 excludes PRK, Taiwan, and Eritrea (n = 136 vs 139) NOTE: three countries w/o GDP excluded from this model, may impact results 
-
-small / mid-size fleet
-
-National AIS carriage requirements vary by country and were not directly modeled 
-
-Assumptions and limitations for GFW, WGI
-
-SAR does not capture vessels under 15m, small vessels may not be rqrd to carry AIS, this varies by country
-
-might be a realtionship between small/mid-size vessel fleet (15-30m) and the number of untracked vessels for a given country due to AIS requirements (often for larger vessels) 
-
-Look at other WGI indicators in a future study 
-
-Look at potential interaction between density and WGI 
-
-Find a way to directly measure AIS regulations, adoption, enforcement, disabling, etc
-
-North Korea - unfortunate that it's left out of GDP because it has such low AIS adoption and therefore high dark vessel proportion - different from a lot of other places
-
-Future - sensitivity model with PRK
-
-Find better way to account for AIS reception quality
-Incorporate foreign fleets
-Account for AIS requirements/regs
