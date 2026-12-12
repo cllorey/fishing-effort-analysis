@@ -1,5 +1,5 @@
 ---
-title: "Investigating the impact of government effectiveness on the prevalence of dark fishing vessels"
+title: "Investigating the relationship between government effectiveness and the prevalence of dark fishing vessels"
 author: "Courtney Lorey, Bren School of Environmental Science & Management, University of California, Santa Barbara"
 date: "2026-12-11"
 format: html
@@ -300,7 +300,7 @@ In the simple model (Model 1, n = 139), for every 1-unit increase in government 
 
 After accounting for vessel density and GDP per capita (Model 2, n = 136), the association between government effectiveness and dark vessels effectively disappears (OR = 1.07, 95% CI 0.73-1.55, p = 0.74). Based on these findings, we fail to reject the null hypothesis. We find no evidence that government effectiveness is associated with the likelihood of a SAR-detected fishing vessel being dark. 
 
-Interestingly, in Model 2, GDP per capita still had a strong negative association with dark vessel odds. For each 1-unit increase in the log(GDP) per capita, the odds of a vessel being dark decreased by ~54% (OR = 0.46, 95% CI 0.35-0.61). Because government effectiveness is strongly correlated with GDP per capita (r = 0.87), it is difficult to determine the independent association each predictor has with dark vessel odds.
+Interestingly, in Model 2, GDP per capita still had a strong negative association with dark vessel odds. For each 1-unit increase in the log(GDP) per capita, the odds of a vessel being dark decreased by ~54% (OR = 0.46, 95% CI 0.35-0.61). However, because government effectiveness is strongly correlated with GDP per capita (r = 0.87), it is difficult to determine the independent association each predictor has with dark vessel odds.
 
 Vessel density was also slightly negatively associated with dark vessel odds: for each 1-unit increase in the log(density), the odds of a vessel being dark decreased by 15% (OR = 0.85, 95% CI 0.80-0.91, p < 0.001).
 

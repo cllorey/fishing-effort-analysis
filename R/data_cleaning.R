@@ -152,14 +152,14 @@ wgi_avg <- wgi_raw |>
 
 #------------------------GDP Per Capita WDI API Call------------------------------------------------
 
-# Retrieve GDP per capita using World Bank WDI API 
+# Retrieve GDP per capita using World Bank WDI package  
 
 raw_gdp_file <- here("fishing-effort-analysis", "data", "raw_gdp.csv")
 if (file.exists(raw_gdp_file)) {
   gdp_raw <- read.csv(raw_gdp_file)
 } else {
   gdp_raw <- WDI::WDI(indicator = "NY.GDP.PCAP.KD", start = 2017, end = 2025, extra = TRUE)
-  write.csv(gdp_raw, raw_gdp_file, row.names = FALSE) # Save raw output from API call as a file for future use
+  write.csv(gdp_raw, raw_gdp_file, row.names = FALSE) # Save raw output as a file for future use
 }
 
 # Find average GDP across 2017-2025
