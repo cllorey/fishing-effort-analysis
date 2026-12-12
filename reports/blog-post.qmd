@@ -14,9 +14,7 @@ format: html
 :::
 
 ### Background
-
-Despite rapidly accelerating technology and tracking capabilities, we still know relatively little about human activity at sea. A 2024 study in *Nature* by Paolo et al. found that about 75% of the world's industrial fishing vessels are not publicly tracked, with much of this untracked activity occurring in South Asia, Southeast Asia, and Africa.[^1] Every country has different requirements for public tracking of its vessels, with some known for having relatively great coverage (such as those in the European Union) and some known for having relatively weak coverage (such as the United States)[^2]. Many nations use Automatic Identification Systems (AIS) to publicly track their vessels, but coverage extent, adoption rates, and enforcement vary greatly from country to country. Ultimately, we don't know what proportion of dark vessel presence can be attributed to actual illicit activity at sea (such as illegal, unreported, and unregulated (IUU) fishing), and what proportion can be attributed to a simple lack of AIS adoption and coverage. 
-
+Despite rapidly accelerating technology and tracking capabilities, we still know relatively little about human activity at sea. A 2024 study in *Nature* by Paolo et al. found that about 75% of the world's industrial fishing vessels are not publicly tracked, with much of this untracked activity occurring in South Asia, Southeast Asia, and Africa.[^1] Every country has different requirements for public tracking of its vessels, with some known for having relatively great coverage (such as those in the European Union) and some known for having relatively weak coverage (such as the United States).[^2] Many nations use Automatic Identification Systems (AIS) to publicly track their vessels, but coverage extent, adoption rates, and enforcement vary greatly from country to country. Ultimately, we don't know what proportion of dark vessel presence can be attributed to actual illicit activity at sea (such as illegal, unreported, and unregulated (IUU) fishing), and what proportion can be attributed to a simple lack of AIS adoption and coverage.
 
 Using Global Fishing Watch vessel detection data from 139 countries between 2017 to 2025[^3] and after accounting for GDP per capita and vessel density (as a proxy for AIS reception quality), this analysis asks whether government effectiveness (as measured by the World Bank's Worldwide Governance Indicators)[^4] is associated with the prevalence of dark fishing vessels. **Dark fishing vessels** are defined here as vessels detected by synthetic-aperture radar (SAR) and classified as "likely fishing" per the Paolo et al. (2024) neural-net classification approach that **do not** broadcast AIS positioning and are therefore not publicly tracked. 
 
@@ -123,7 +121,6 @@ ggplot(counts_plot, aes(x = reorder(country, count, sum), y = count, fill = stat
 *Figure 2: This is an updated version of the plot created by Paolo et al. Extended Data Fig. 5,[^12] where they plot leading nations with most fishing and non-fishing vessel activity and examine the proportion of publicly versus not publicly tracked vessels. Here we focus just on leading nations with the most fishing activity (determined by the most SAR detections). When looking at data from 2017 to 2025, we get a very different list of leading nations compared to Paolo et al. In both plots, China leads in the amount of fishing activity. Note: these counts are detections summed across 9 years, not unique vessels. The same vessel can be detected multiple times.* 
 
 #### Theorized Causal Relationships
-
 ![DAG diagram](../images/eds-222-final-dag.png){#fig-chart width="80%" fig-align="center" fig-alt="DAG diagram" fig-cap=""}
 
 *Figure 3: DAG diagram* 
@@ -136,7 +133,6 @@ ggplot(counts_plot, aes(x = reorder(country, count, sum), y = count, fill = stat
 * **GDP per capita:** Another confounding variable that may also help account for the effect each country has on dark vessel proportion. We assume that countries with high GDP have more technological capacity to adopt, implement, and enforce AIS requirements, thereby leading to fewer dark fishing vessels.  
 
 #### Predictor Variable Distributions 
-
 ```{r}
 #| code-fold: true
 
@@ -170,7 +166,6 @@ hist(model_data$wgi, main = "Government Effectiveness (WGI, 2017-2025 average)",
 *Figure 6: Average government effectiveness is relatively normally distributed and does not require transformation for use in the model.* 
 
 ### Statistical Model
-
 A grouped binomial logistic regression model was chosen to evaluate the relationship between the proportion of dark vessels (using count data) and government effectiveness. We chose this model given our access to vessel count data and because it weights countries by their vessel counts (which differ greatly from country to country). 
 
 ```{r}
@@ -202,7 +197,7 @@ $$
 H_A: \beta_1 \neq 0
 $$
 
-#### Model 1: Simple 
+#### Model 1: WGI Only 
 Our first model looks at the unadjusted relationship between government effectiveness and dark vessels (n = 139). 
 
 $$
@@ -216,21 +211,25 @@ $$
 \end{aligned}
 $$
 
+##### Run the model and check for overdispersion
 ```{r}
+#| code-fold: true
 # Model 1: 
 model_1 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi, family=binomial(link='logit'), data = model_data) 
 
 # Check for overdispersion with Pearson chi-squared dispersion ratio
 print(paste("Dispersion (φ):", sum(residuals(model_1, type = "pearson")^2) / df.residual(model_1)))
+```
 
-# Correct for overdispersion with quasi-binomial
+##### Fit quasi-binomial model to account for overdispersion
+```{r}
+#| code-fold: true
 model_1_quasi <- glm(cbind(fish_unmatched, fish_matched) ~ wgi, family=quasibinomial(link='logit'), data = model_data) 
 summary(model_1_quasi)
 ```
 
 #### Model 2: Vessel Density and GDP Per Capita 
 The second model tests the hypothesis. It looks at the relationship between government effectiveness and dark vessels after accounting for the log of vessel density (as a proxy for AIS reception quality) and the log of average GDP per capita. The sample size for this model is 136, as three countries (North Korea, Taiwan, and Eritrea) do not have GDP data and were excluded.
-
 $$
 \begin{aligned}
 Y &\sim \text{Binomial}(n,\, p) \\
@@ -242,17 +241,27 @@ $$
 \end{aligned}
 $$
 
+##### Run the model and check for overdispersion
 ```{r}
+#| code-fold: true
 # Model 2
 model_2 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi + log_density + log_gdp, family=binomial(link='logit'), data = model_data) 
 
 # Check for overdispersion with Pearson chi-squared dispersion ratio
 print(paste("Dispersion (φ):", sum(residuals(model_2, type = "pearson")^2) / df.residual(model_2)))
+```
 
-# Correct for overdispersion with quasi-binomial
+##### Fit quasi-binomial model to account for overdispersion
+```{r}
+#| code-fold: true
+# Account for overdispersion with quasi-binomial
 model_2_quasi <- glm(cbind(fish_unmatched, fish_matched) ~ wgi + log_density + log_gdp, family=quasibinomial(link='logit'), data = model_data) 
 summary(model_2_quasi)
+```
 
+##### Check correlation between variables
+```{r}
+#| code-fold: true
 # Check correlation between variables
 model_data |> 
   select(wgi, log_density, log_gdp) |> 
@@ -261,7 +270,6 @@ model_data |>
 
 
 #### Comparing and Interpreting the Models
-
 ```{r}
 #| code-fold: true
 bind_rows(
@@ -283,7 +291,6 @@ Interestingly, in Model 2, GDP per capita still had a strong negative associatio
 Vessel density was also slightly negatively associated with dark vessel odds: for each 1-unit increase in the log(density), the odds of a vessel being dark decreased by 15% (OR = 0.85, 95% CI 0.80-0.91, p < 0.001).
 
 ### Discussion
-
 In Model 1, government effectiveness appears to have a strong negative association with the odds of dark fishing vessels, but once density and GDP are accounted for in Model 2, this association is no longer present. Differences in country-level AIS requirements may better explain dark fishing vessel prevalence than the variables modeled above.
 
 We indirectly measure critical AIS-related information (such as regulatory and reception quality data) through proxies (GDP and density, respectively) that are already correlated with (and therefore hard to separate from) our explanatory variable, and/or are simply not effective predictors. National AIS carriage requirements vary by country and were not directly modeled. A better model would find a way to incorporate AIS regulations by country (e.g., in the form of a categorical variable or an index measuring AIS regulation strictness). 
