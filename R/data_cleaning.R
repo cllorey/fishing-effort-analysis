@@ -40,7 +40,7 @@ get_data <- function(id, yr, matched) {
 }
 
 # Load existing file or perform API call (estimated time 3 hours)
-raw_sar_file <- here("fishing-effort-analysis", "data", "raw_sar_file.csv")
+raw_sar_file <- here("data", "raw_sar_file.csv")
 if (file.exists(raw_sar_file)) {
   grid <- read.csv(raw_sar_file)
 } else {
@@ -54,7 +54,7 @@ if (file.exists(raw_sar_file)) {
 sar_data <- left_join(grid, eez, by = "id")
 
 # Create lookup table using ISO_SOV1 (instead of ISO, which is a territory code)
-sov_lookup <- st_read(here("fishing-effort-analysis", "data", "World_EEZ_v12_20231025", "eez_v12.shp"), quiet = TRUE) |>
+sov_lookup <- st_read(here("data", "World_EEZ_v12_20231025", "eez_v12.shp"), quiet = TRUE) |>
   st_drop_geometry() |>
   select(id = MRGID, sov = ISO_SOV1)
 
@@ -90,7 +90,7 @@ get_presence_data <- function(id) {
 }
 
 # Load existing file or perform API call (estimated time 1 hour)
-raw_vessel_presence <- here("fishing-effort-analysis", "data", "raw_vessel_presence.csv")
+raw_vessel_presence <- here("data", "raw_vessel_presence.csv")
 if (file.exists(raw_vessel_presence)) {
   presence <- read.csv(raw_vessel_presence)
 } else {
@@ -111,7 +111,7 @@ sum(is.na(left_join(grid, sov_lookup, by = "id")$sov)) # EEZ IDs not found in ee
 
 
 # Import marine regions EEZ spatial data
-fp <- here("fishing-effort-analysis", "data", "World_EEZ_v12_20231025", "eez_v12.shp")
+fp <- here("data", "World_EEZ_v12_20231025", "eez_v12.shp")
 # st_layers(fp)
 
 # Read in EEZ areas
@@ -132,7 +132,7 @@ density <- presence |>
 
 
 # Load World Bank WGI data
-wgi_raw <- read.csv(here("fishing-effort-analysis", "data", "wgidataset_with_sourcedata-2026.csv"), check.names = FALSE)
+wgi_raw <- read.csv(here("data", "wgidataset_with_sourcedata-2026.csv"), check.names = FALSE)
 # names(wgi_raw)
 
 # Check that every country/year has only one score
@@ -154,7 +154,7 @@ wgi_avg <- wgi_raw |>
 
 # Retrieve GDP per capita using World Bank WDI package  
 
-raw_gdp_file <- here("fishing-effort-analysis", "data", "raw_gdp.csv")
+raw_gdp_file <- here("data", "raw_gdp.csv")
 if (file.exists(raw_gdp_file)) {
   gdp_raw <- read.csv(raw_gdp_file)
 } else {
@@ -170,7 +170,7 @@ gdp <- gdp_raw |>
   mutate(log_gdp = ifelse(is.nan(gdp_mean), NA, log(gdp_mean))) # add log column for modeling
 
 # Save clean output as a file for future use
-write.csv(gdp, here("fishing-effort-analysis", "output", "clean_gdp.csv"), row.names = FALSE)
+# write.csv(gdp, here("output", "clean_gdp.csv"), row.names = FALSE)
 
 #----------------------------------------------------Check SOV code matches----------------------------------------------------
 
@@ -201,7 +201,7 @@ country_by_year_data <- sar_data |>
 # Each row now represents SAR vessel detections across one sovereign state's EEZs for one year
 
 # Save output as clean data for plotting in analysis
-write.csv(country_by_year_data, here("fishing-effort-analysis", "output", "clean_sar_plot_data.csv"), row.names = FALSE) # can be read in later, arranged by most matched counts, filtered to top 10, and plotted 
+# write.csv(country_by_year_data, here("output", "clean_sar_plot_data.csv"), row.names = FALSE) # can be read in later, arranged by most matched counts, filtered to top 10, and plotted 
 
 #----------------------------------------------------Combine data for statistical model----------------------------------------------------
 
@@ -214,7 +214,7 @@ model_data <- sar_sov |>
   left_join(gdp, by = "sov")
 
 # Save output as clean data
-write.csv(model_data, here("fishing-effort-analysis", "output", "clean_model_data.csv"), row.names = FALSE) 
+# write.csv(model_data, here("output", "clean_model_data.csv"), row.names = FALSE) 
 
 # See what countries are missing predictors
 missing_predictors <- model_data |>

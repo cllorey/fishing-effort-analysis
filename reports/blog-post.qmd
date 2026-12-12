@@ -5,7 +5,7 @@ date: "2026-12-11"
 format: html
 ---
 
-![[NOAA Fisheries](https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018)](../images/northeast-fishing-boats.jpg){width=600 fig-align="center" fig-alt="Northeast fishing boats"}
+![[NOAA Fisheries](https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018)](/images/northeast-fishing-boats.jpg){width=600 fig-align="center" fig-alt="Northeast fishing boats"}
 
 ### Background
 
@@ -61,8 +61,8 @@ library(broom)
 options(scipen=999)
 
 # Load data
-sar_plot <- read.csv(here("fishing-effort-analysis", "output", "clean_sar_plot_data.csv"))
-model_data <- read.csv(here("fishing-effort-analysis", "output", "clean_model_data.csv"))
+sar_plot <- read.csv(here("output", "clean_sar_plot_data.csv"))
+model_data <- read.csv(here("output", "clean_model_data.csv"))
 ```
 
 ```{r}
@@ -172,7 +172,7 @@ Vessel density is also heavily right skewed. As such, we will use the log-transf
 hist(model_data$wgi, main = "Government Effectiveness (WGI, 2017-2025 average)", xlab = "Values", col = "cornflowerblue" )
 ```
 
-WGI is relatively normal distributed and does not require transformation for use in the model. 
+WGI is relatively normally distributed and does not require transformation for use in the model. 
 
 ### Statistical Model
 
@@ -304,7 +304,7 @@ In the simple model (Model 1, n = 139), for every 1-unit increase in government 
 
 After accounting for vessel density and GDP per capita (Model 2, n = 136), the association between government effectiveness and dark vessels effectively disappears (OR = 1.07, 95% CI 0.73-1.55, p = 0.74). Based on these findings, we fail to reject the null hypothesis. We find no evidence that government effectiveness is associated with the likelihood of a SAR-detected fishing vessel being dark. 
 
-Interestingly, in Model 2, GDP per capita still had a strong negative association with dark vessel odds. For each 1-unit increase in the log(GDP) per capita, the odds of a vessel being dark decreased by ~54% (OR = 0.46, 95% CI 0.35-0.61). However, because government effectiveness is strongly correlated with GDP per capita (r = 0.87), it is difficult to determine the independent association each predictor has with dark vessel odds.
+Interestingly, in Model 2, GDP per capita still had a strong negative association with dark vessel odds. For each 1-unit increase in the log(GDP) per capita, the odds of a vessel being dark decreased by ~54% (OR = 0.46, 95% CI 0.35-0.61, p < 0.001). However, because government effectiveness is strongly correlated with GDP per capita (r = 0.87), it is difficult to determine the independent association each predictor has with dark vessel odds.
 
 Vessel density was also slightly negatively associated with dark vessel odds: for each 1-unit increase in the log(density), the odds of a vessel being dark decreased by 15% (OR = 0.85, 95% CI 0.80-0.91, p < 0.001).
 
