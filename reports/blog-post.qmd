@@ -5,7 +5,8 @@ date: "2026-12-11"
 format: html
 ---
 
-![[NOAA Fisheries](https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018)](/images/northeast-fishing-boats.jpg){width=600 fig-align="center" fig-alt="Northeast fishing boats"}
+![[](https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018)](/images/northeast-fishing-boats.jpg){width=600 fig-align="center" fig-alt="Northeast fishing boats"}
+[NOAA Fisheries](https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018)
 
 ### Background
 
@@ -35,6 +36,8 @@ This question is relevant to the ongoing global investigation into the nature of
 
 [^10]: Gómez-Déniz, E et al. “Quasi-binomial zero-inflated regression model suitable for variables with bounded support.” Journal of applied statistics vol. 47,12 2208-2229. 26 Dec. 2019, doi:10.1080/02664763.2019.1707517
 
+[^11]: Ford JH, Peel D, Kroodsma D, Hardesty BD, Rosebrock U, Wilcox C (2018) Detecting suspicious activities at sea based on anomalies in Automatic Identification Systems transmissions. PLoS ONE 13(8): e0201640. https://doi.org/10.1371/journal.pone.0201640
+
 
 ### Data & Methods
 SAR detections of publicly tracked and non-publicly tracked vessels classified as "likely fishing" between 2017 and 2025 were retrieved from [Global Fishing Watch](https://globalfishingwatch.org/our-apis/) using the 4Wings API. AIS-detected vessel presence hours data from 2025 was also retrieved using the 4Wings API. Global Fishing Watch obtains SAR imagery from the [Copernicus Sentinel-1 mission of the European Space Agency (ESA)](https://sentinel.esa.int/web/sentinel/), and AIS data (used to match SAR detections with known vessel locations) from satellite providers ORBCOMM and Spire.[^3] 
@@ -45,13 +48,13 @@ Vessel presence data was joined with EEZ area (km²) from the Marine Regions Wor
 
 Worldwide Governance Indicator data on government effectiveness between 2017 and 2025 was downloaded from the World Bank[^7], and averaged across years. The "governance estimate" indicator was chosen for this analysis for its practical use advantages in regression and analysis.[^8]
 
-Data on GDP per capita between 2017 and 2025 was accessed through the World Bank {WDI} R package.[^9] We averaged and took the log of the GDP for use in the model.
+Data on GDP per capita between 2017 and 2025 was accessed through the World Bank {WDI} R package.[^9] We averaged across years and took the log of the GDP for use in the model.
 
 Once all data were retrieved, vessel density, government effectiveness, and GDP per capita were joined with SAR data to create the dataframe used in the model. Contested areas (including Western Sahara and Gibraltar) and countries with fewer than 50 total SAR fishing vessel detections across 2017-2025 were filtered out to reduce uncertainty, resulting in data for 139 countries.
 
-
 ```{r}
 #| echo: false
+#| output: false
 
 # Load libraries
 library(tidyverse)
@@ -85,7 +88,7 @@ ggplot(sar_top, aes(x = year, y = dark_vessel_prop, color = country)) +
   labs(title = "Dark fishing vessel proportions, top 10 countries by SAR detections (2017-2025)", color = "Country", x = "Year", y = "Proportion of dark fishing vessels")
 ```
 
-[figure description]
+*Figure 1:*
 
 ```{r}
 #| code-fold: true
@@ -110,7 +113,7 @@ ggplot(counts_plot, aes(x = reorder(country, count, sum), y = count, fill = stat
   labs(title = "Fishing vessel detections by country", subtitle = "Top 10 countries by SAR detections 2017-2025", x = NULL, y = "Total SAR detections", fill = NULL)
 ```
 
-[figure description]
+*Figure 2:* 
 
 These counts are detections summed across 9 years, not unique vessels (the same vessel can be detected multiple times). Update from the nature 2024 Paolo et al paper. 
 
@@ -118,27 +121,13 @@ These counts are detections summed across 9 years, not unique vessels (the same 
 
 ![DAG diagram](../images/eds-222-final-dag.png){#fig-chart width="80%" fig-align="center" fig-alt="DAG diagram"}
 
-[DAG description/explanation of variables and theorized relationships]
+*Figure 3: DAG diagram* 
 
-Explanatory - WGI government effectiveness 
-Response - Dark fishing vessel prevalence
-
-Additional predictors
-* Vessel density
-* GDP per capita
-
-Density: 2025
-Imperfect proxy 
-Proxy for AIS reception quality 
-high density associated with poor AIS reception (source)
-Assumes single yr density is representitve, traffic density doesn't change much year to year (source) 
-
-WGI: averaged across 2017-2025
-strength of governance, account for diff AIS restrictions, relies on assumption that stronger governance = more AIS 
-governance estimate chosen, documentation lists it as being preferred metric for statistical tests 
-
-GDP: averaged across 2017-2025
-proxy for economic health / technological capacity
+**We want to relationship between government effectiveness and the proportion of dark fishing vessels in a country's waters.** We theorize that the following variables are at play:
+* **Dark fishing vessel prevalence:** our response variable, in the form of vessel counts.
+* **Government effectiveness:** our explanatory variable, measured as a governance estimate on scale from about −2.5 to 2.5. We theorize that stronger governance leads to fewer dark vessels. 
+* **Vessel density:** A confounding variable that, when included, may help account for the effect each country has on dark vessel proportion. Here we use vessel density as a proxy for AIS reception quality, under the assumption that EEZs with high vessel density have worse AIS reception quality, as high vessel density can cause gaps in transmission.[^11] We theorize that poor AIS reception would lead to more dark vessels. 
+* **GDP per capita:** Another confounding variable that may also help account for the effect each country has on dark vessel proportion. We assume that countries with high GDP have more technological capacity to adopt, implement, and enforce AIS requirements, thereby leading to fewer dark fishing vessels.  
 
 #### Predictor variable distributions 
 
@@ -152,7 +141,7 @@ hist(model_data$log_gdp, main = "Log of Average GDP", xlab = "Values", col = "li
 par(mfrow = c(1, 1))
 ```
 
-GDP per capita is heavily right skewed. To account for this, we will use the log-transformed values of GDP our model. 
+*Figure 4: Average GDP per capita is heavily right skewed. To account for this, we will use the log-transformed values of GDP our model.*
 
 ```{r}
 #| code-fold: true
@@ -164,7 +153,7 @@ hist(model_data$log_density, main = "Log of Vessel Density (2025)", xlab = "Valu
 par(mfrow = c(1, 1))
 ```
 
-Vessel density is also heavily right skewed. As such, we will use the log-transformed values of vessel density our model.
+*Figure 5: Vessel density is also severely right skewed. As such, we will use the log-transformed values of vessel density our model.*
 
 ```{r}
 #| code-fold: true
@@ -172,11 +161,11 @@ Vessel density is also heavily right skewed. As such, we will use the log-transf
 hist(model_data$wgi, main = "Government Effectiveness (WGI, 2017-2025 average)", xlab = "Values", col = "cornflowerblue" )
 ```
 
-WGI is relatively normally distributed and does not require transformation for use in the model. 
+*Figure 6: Average government effectiveness is relatively normally distributed and does not require transformation for use in the model.* 
 
 ### Statistical Model
 
-Is there a relationship between government effectiveness and the proportion of dark fishing vessels in a country's waters? 
+A grouped binomial logistic regression model was chosen to evaluate the relationship between the proportion of dark vessels (using count data) and government effectiveness. We chose this model given our access to vessel count data and because this model weights countries by their vessel counts (which differ greatly from country to country). 
 
 ```{r}
 #| code-fold: true
@@ -184,6 +173,7 @@ Is there a relationship between government effectiveness and the proportion of d
 ggplot(model_data, aes(x = wgi, y = dark_vessel_prop)) +
   geom_point(alpha = 0.6) + 
   ylim(0, 1) + 
+  geom_smooth(method = "lm")
   labs(
     x = "Government Effectiveness (WGI, 2017-2025 average)",
     y = "Proportion of dark fishing vessels", 
@@ -191,11 +181,7 @@ ggplot(model_data, aes(x = wgi, y = dark_vessel_prop)) +
   )
 ```
 
-A binomial logistic regression model was chosen to evaluate the relationship between the proportion of dark vessels (using count data) and government effectiveness. 
-
-***This is also a good model because it accounts for vastly different vessel counts between countries 
-
-binomial model weights countries by their vessel counts
+*Figure 7: Hypothesis visualization with a line of best fit*
 
 $H_0:$ Government effectiveness is not associated with the odds of a fishing vessel being untracked by AIS, after accounting for vessel density and GDP per capita. 
 
@@ -210,7 +196,7 @@ $$
 H_A: \beta_1 \neq 0
 $$
 
-#### Model 1: Unadjusted 
+#### Model 1: Simple 
 Our first model looks at the unadjusted relationship between government effectiveness and dark vessels. 
 
 $$
@@ -226,10 +212,10 @@ $$
 
 ```{r}
 #| code-fold: true
+#| echo: false
 
 # Model 1: 
 model_1 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi, family=binomial(link='logit'), data = model_data) 
-summary(model_1)
 
 # Check for overdispersion with Pearson chi-squared dispersion ratio
 sum(residuals(model_1, type = "pearson")^2) / df.residual(model_1)
@@ -238,8 +224,10 @@ sum(residuals(model_1, type = "pearson")^2) / df.residual(model_1)
 model_1_quasi <- glm(cbind(fish_unmatched, fish_matched) ~ wgi, family=quasibinomial(link='logit'), data = model_data) 
 summary(model_1_quasi)
 
-# Odds ratios and confidence intervals
+# Odds ratios
 exp(coef(model_1_quasi))   
+
+# Confidence intervals
 exp(confint.default(model_1_quasi))
 ```
 
@@ -259,10 +247,10 @@ $$
 
 ```{r}
 #| code-fold: true
+#| echo: false
 
 # Model 2
 model_2 <- glm(cbind(fish_unmatched, fish_matched) ~ wgi + log_density + log_gdp, family=binomial(link='logit'), data = model_data) 
-summary(model_2)
 
 # Check for overdispersion with Pearson chi-squared dispersion ratio
 sum(residuals(model_2, type = "pearson")^2) / df.residual(model_2)
@@ -271,15 +259,11 @@ sum(residuals(model_2, type = "pearson")^2) / df.residual(model_2)
 model_2_quasi <- glm(cbind(fish_unmatched, fish_matched) ~ wgi + log_density + log_gdp, family=quasibinomial(link='logit'), data = model_data) 
 summary(model_2_quasi)
 
-# Odds ratios and confidence intervals
-exp(coef(model_2_quasi))   
+# Odds ratios 
+exp(coef(model_2_quasi))
+
+# Confidence intervals
 exp(confint.default(model_2_quasi))
-```
-
-#### Checking for correlation
-
-```{r}
-#| code-fold: true
 
 # Check correlation between wgi and log_gdp 
 model_data |> 
@@ -287,9 +271,12 @@ model_data |>
   cor(use = "complete.obs")
 ```
 
+
 #### Comparing and interpreting the models
 
 ```{r}
+#| code-fold: true
+
 bind_rows(
   tidy(model_1_quasi, exponentiate = TRUE, conf.int = TRUE, conf.method = "Wald") |>  mutate(model = "Model 1 (WGI only)"),
   tidy(model_2_quasi, exponentiate = TRUE, conf.int = TRUE, conf.method = "Wald") |> mutate(model = "Model 2 (+ density, GDP)")
@@ -298,7 +285,7 @@ bind_rows(
   select(model, term, estimate, conf.low, conf.high, p.value)
 ```
 
-Both initial binomial models were extremely overdispersed, (φ ≈ 8,730 for Model 1 and φ ≈ 7,513 for Model 2) thereby rendering their standard errors, p-values and confidence intervals invalid. We account for overdispersion with quasi-binomial models, which scale the expected variance to match the additional spread of the data while leaving coefficient estimates unchanged.[^10] (source = https://pmc.ncbi.nlm.nih.gov/articles/PMC9042085/)
+Both initial binomial models were extremely overdispersed, (φ ≈ 8,730 for Model 1 and φ ≈ 7,513 for Model 2) thereby rendering their standard errors, p-values and confidence intervals invalid. We account for overdispersion with quasi-binomial models, which scale the expected variance to match the additional spread of the data while leaving coefficient estimates unchanged.[^10]
 
 In the simple model (Model 1, n = 139), for every 1-unit increase in government effectiveness, the odds of an SAR-detected vessel being dark decreases by ~55% (OR = 0.45, 95% CI 0.38-0.53, p < 0.001). 
 
@@ -311,8 +298,6 @@ Vessel density was also slightly negatively associated with dark vessel odds: fo
 ### Discussion, Limitations, and Future Directions 
 
 Differences in country-level AIS requirements may explain the high proportion of dark vessels.
-
-
 
 Caveat - the US uses VMS to track its vessels, it's just not public and therefore not transparent. US only requires AIS for vessels 65 ft and longer, and only requires it to be used within 12nm of shore. https://usa.oceana.org/reports/transparency-at-sea-the-u-s-lags-behind/
 
