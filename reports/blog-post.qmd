@@ -10,15 +10,12 @@ format: html
 
 ### Background
 
-Despite rapidly accelerating technology and tracking capabilities, we still know relatively little about human activity at sea. A 2024 study by Paolo et al. found that about 75% of the world's industrial fishing vessels are not publicly tracked, with much of this untracked activity occurring in South Asia, Southeast Asia, and Africa.[^1] Every country has different requirements for public tracking of its vessels, with some known for having relatively great coverage (such as the European Union) and some known for having relatively weak coverage (such as the United States)[^2]. Many nations use Automatic Identification Systems (AIS) to publicly track their vessels, but coverage extent, adoption rates, and enforcement vary greatly from country to country. 
-
-**
-Ultimately, we don't know how much the occurrence of dark vessels can be attributed to AIS coverage or determine how much dark vessel presence can be attributed to AIS coverage versus IUU fishing.
+Despite rapidly accelerating technology and tracking capabilities, we still know relatively little about human activity at sea. A 2024 study by Paolo et al. found that about 75% of the world's industrial fishing vessels are not publicly tracked, with much of this untracked activity occurring in South Asia, Southeast Asia, and Africa.[^1] Every country has different requirements for public tracking of its vessels, with some known for having relatively great coverage (such as the European Union) and some known for having relatively weak coverage (such as the United States)[^2]. Many nations use Automatic Identification Systems (AIS) to publicly track their vessels, but coverage extent, adoption rates, and enforcement vary greatly from country to country. Ultimately, we don't what proportion of dark vessel presence can be attributed to actual illicit activity at sea (such as illegal, unreported, and unregulated (IUU) fishing), and what proportion can be attributed to a simple lack of AIS adoption and coverage. 
 
 
 Using Global Fishing Watch vessel detection data from 139 countries between 2017 to 2025[^3] and after accounting for GDP per capita and vessel density (as a proxy for AIS reception quality), this analysis asks whether government effectiveness (as measured by the World Bank's Worldwide Governance Indicators)[^4] is associated with the prevalence of dark fishing vessels. **Dark fishing vessels** are defined here as vessels detected by synthetic-aperture radar (SAR) and classified as "likely fishing" per the Paolo et al. (2024) neural-net classification approach that **do not** broadcast AIS positioning and are therefore not publicly tracked. 
 
-This question is relevant to the ongoing global investigation into the nature of illegal, unreported, and unregulated (IUU) fishing, which continues to pose a threat to livelihoods, food security, fishery-dependent economies, and the environment.[^5] By looking at government effectiveness and dark fishing vessel proportions around the world, we hope to gain insight into factors that may impact global fishing transparency. 
+This question is relevant to the ongoing global investigation into the nature of IUU fishing, which continues to pose a threat to livelihoods, food security, fishery-dependent economies, and the environment.[^5] By looking at government effectiveness and dark fishing vessel proportions around the world, we hope to gain insight into factors that may impact global fishing transparency. 
 
 This analysis also builds off Paolo et al. (2024), which looked at SAR detections of dark vessels from 2017-2021.[^1] By looking at the full range of available SAR data from 2017 to 2025, we reveal interesting new trends that have occurred since the publication of Paolo et al. 
 
@@ -32,7 +29,7 @@ This analysis also builds off Paolo et al. (2024), which looked at SAR detection
 
 [^5]: ​Wilcox, C., Mann, V., Cannard, T., Ford, J., Hoshino, E and Pascoe, S. 2021. A review of illegal, unreported and unregulated fishing issues and progress in the Asia-Pacific Fishery Commission region. Bangkok and Hobart, FAO.​ [https://doi.org/10.4060/cb2640en](https://doi.org/10.4060/cb2640en)
 
-[^6]: Flanders Marine Institute (2023). Maritime Boundaries Geodatabase, version 12. Available online at https://www.marineregions.org/. https://doi.org/10.14284/628
+[^6]: Flanders Marine Institute (2023). Maritime Boundaries Geodatabase, version 12. Available online at [https://www.marineregions.org/](https://www.marineregions.org/). https://doi.org/10.14284/628
 
 [^7]: Worldwide Governance Indicators, 2026 Update, World Bank. Government Effectiveness. [https://www.worldbank.org/en/publication/worldwide-governance-indicators/documentation](https://www.worldbank.org/en/publication/worldwide-governance-indicators/documentation). Accessed on [12/09/2026]
 
@@ -40,9 +37,11 @@ This analysis also builds off Paolo et al. (2024), which looked at SAR detection
 
 [^9]: Arel-Bundock, V. (2026). WDI: World Development Indicators and Other World Bank Data (R package version 2.8.0) [Computer software]. [https://CRAN.R-project.org/package=WDI](https://CRAN.R-project.org/package=WDI)
 
-[^10]: Gómez-Déniz, E et al. “Quasi-binomial zero-inflated regression model suitable for variables with bounded support.” Journal of applied statistics vol. 47,12 2208-2229. 26 Dec. 2019, doi:10.1080/02664763.2019.1707517
+[^10]: Gómez-Déniz, E et al. “Quasi-binomial zero-inflated regression model suitable for variables with bounded support.” Journal of applied statistics vol. 47,12 2208-2229. 26 Dec. 2019, [doi:10.1080/02664763.2019.1707517](https://doi.org/10.1080/02664763.2019.1707517)
 
-[^11]: Ford JH, Peel D, Kroodsma D, Hardesty BD, Rosebrock U, Wilcox C (2018) Detecting suspicious activities at sea based on anomalies in Automatic Identification Systems transmissions. PLoS ONE 13(8): e0201640. https://doi.org/10.1371/journal.pone.0201640
+[^11]: Ford JH, Peel D, Kroodsma D, Hardesty BD, Rosebrock U, Wilcox C (2018) Detecting suspicious activities at sea based on anomalies in Automatic Identification Systems transmissions. PLoS ONE 13(8): e0201640. [https://doi.org/10.1371/journal.pone.0201640](https://doi.org/10.1371/journal.pone.0201640)
+
+[^12]: https://www.nature.com/articles/s41586-023-06825-8/figures/9
 
 
 ### Data & Methods
@@ -119,9 +118,7 @@ ggplot(counts_plot, aes(x = reorder(country, count, sum), y = count, fill = stat
   labs(title = "Fishing vessel detections by country", subtitle = "Top 10 countries by SAR detections 2017-2025", x = NULL, y = "Total SAR detections", fill = NULL)
 ```
 
-*Figure 2:* 
-
-These counts are detections summed across 9 years, not unique vessels (the same vessel can be detected multiple times). Update from the nature 2024 Paolo et al paper. 
+*Figure 2: This is an updated version of the plot created by Paolo et al. Extended Data Fig. 5,[^12] where they plot leading nations with most fishing and non-fishing vessel activity and examine the proportion of publicly versus not publicly tracked vessels. Here we focus just on leading nations with the most fishing activity (determined by the most SAR detections). When looking at data from 2017 to 2025, we get a very different list of leading nations compared to Paolo et al. In both plots, China leads in the amount of fishing activity. Note: these counts are detections summed across 9 years, not unique vessels. The same vessel can be detected multiple times.* 
 
 #### Theorized Causal Relationships
 
