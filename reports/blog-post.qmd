@@ -5,9 +5,13 @@ date: "2026-12-11"
 format: html
 ---
 
-![[](https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018)](/images/northeast-fishing-boats.jpg){width=600 fig-align="center" fig-alt="Northeast fishing boats"}
+::: {style="text-align: center;"}
+
+![Northeast fishing boats](/images/northeast-fishing-boats.jpg){width=600 fig-align="center" fig-alt="Northeast fishing boats"}
 
 [NOAA Fisheries](https://www.fisheries.noaa.gov/feature-story/fisheries-united-states-2018)
+
+:::
 
 ### Background
 
@@ -16,9 +20,7 @@ Despite rapidly accelerating technology and tracking capabilities, we still know
 
 Using Global Fishing Watch vessel detection data from 139 countries between 2017 to 2025[^3] and after accounting for GDP per capita and vessel density (as a proxy for AIS reception quality), this analysis asks whether government effectiveness (as measured by the World Bank's Worldwide Governance Indicators)[^4] is associated with the prevalence of dark fishing vessels. **Dark fishing vessels** are defined here as vessels detected by synthetic-aperture radar (SAR) and classified as "likely fishing" per the Paolo et al. (2024) neural-net classification approach that **do not** broadcast AIS positioning and are therefore not publicly tracked. 
 
-This question is relevant to the ongoing global investigation into the nature of IUU fishing, which continues to pose a threat to livelihoods, food security, fishery-dependent economies, and the environment.[^5] By looking at government effectiveness and dark fishing vessel proportions around the world, we hope to gain insight into factors that may impact global fishing transparency. 
-
-This analysis also builds off Paolo et al. (2024), which looked at SAR detections of dark vessels from 2017-2021.[^1] By looking at the full range of available SAR data from 2017 to 2025, we reveal interesting new trends that have occurred since the initial publication.
+This question is relevant to the ongoing global investigation into the nature of IUU fishing, which continues to pose a threat to livelihoods, food security, fishery-dependent economies, and the environment.[^5] By looking at government effectiveness and dark fishing vessel proportions around the world, we hope to gain insight into factors that may impact global fishing transparency. This analysis also builds off Paolo et al. (2024), which looked at SAR detections of dark vessels from 2017-2021.[^1] By looking at the full range of available SAR data from 2017 to 2025, we reveal interesting new trends that have occurred since the initial publication.
 
 [^1]: Paolo, Fernando S., David Kroodsma, Jennifer Raynor, et al. “Satellite Mapping Reveals Extensive Industrial Activity at Sea.” Nature 625, no. 7993 (2024): 85–91. [https://doi.org/10.1038/s41586-023-06825-8](https://doi.org/10.1038/s41586-023-06825-8).
 
@@ -122,7 +124,7 @@ ggplot(counts_plot, aes(x = reorder(country, count, sum), y = count, fill = stat
 
 #### Theorized Causal Relationships
 
-![DAG diagram](../images/eds-222-final-dag.png){#fig-chart width="80%" fig-align="center" fig-alt=""}
+![DAG diagram](../images/eds-222-final-dag.png){#fig-chart width="80%" fig-align="center" fig-alt="DAG diagram" fig-cap=""}
 
 *Figure 3: DAG diagram* 
 
