@@ -273,16 +273,15 @@ exp(confint.default(model_2_quasi))
 ```
 
 #### Checking for correlation
+
 ```{r}
 #| code-fold: true
 
 # Check correlation between wgi and log_gdp 
 model_data |> 
-  select(wgi, density, gdp_mean) |> 
+  select(wgi, log_density, log_gdp) |> 
   cor(use = "complete.obs")
 ```
-
-Correlation - worth noting 0.70 correlation b/w average gdp and wgi, making it difficult to determine the independent association each predictor has with dark vessel prevalence. Coefficients should be interpreted with caution.
 
 #### Comparing and interpreting the models
 
@@ -295,19 +294,15 @@ bind_rows(
   select(model, term, estimate, conf.low, conf.high, p.value)
 ```
 
-Correct for overdispersion with quasi-binomial 
+Both initial binomial models were extremely overdispersed, (φ ≈ 8,730 for Model 1 and ≈ 7,513 for Model 2) thereby rendering their standard errors, p-values and confidence intervals invalid. We account for overdispersion with quasi-binomial models, which scale the expected variance to match the additional spread of the data while leaving coefficient estimates unchanged. (source = https://pmc.ncbi.nlm.nih.gov/articles/PMC9042085/)
 
-Dispersion interp - approx 1 is consistent with binomial assumption, substantially greater than one = overdispersion 
-Freakishly overdispersed 
+In the simple model (Model 1, n = 139), for every 1-unit increase in government effectiveness, the odds of an SAR-detected vessel being dark decreases by ~55% (OR = 0.45, 95% CI 0.38-0.53, p < 0.001). 
 
-NOTE: three countries w/o GDP excluded from this model, may impact results 
-Less overdispersed but still freakishly overdispersed 
+After accounting for vessel density and GDP per capita (Model 2, n = 136), the association between government effectiveness and dark vessels effectively disappears (OR = 1.07, 95% CI 0.73-1.55, p = 0.74). Based on these findings, we fail to reject the null hypothesis. We find no evidence that government effectiveness is associated with the likelihood of a SAR-detected fishing vessel being dark. 
 
-Rendering results invalid  unless corrected for overdispersion 
+Interestingly, in Model 2, GDP per capita still had a strong negative association with dark vessel odds. For each 1-unit increase in the log(GDP) per capita, the odds of a vessel being dark decreased by ~54% (OR = 0.46, 95% CI 0.35-0.61). Because government effectiveness is strongly correlated with GDP per capita (r = 0.87), it is difficult to determine the independent association each predictor has with dark vessel odds.
 
-In the unadjusted model, for every 1-unit increase in government effectiveness, 
-
-All are incredibly overdispersed 
+Vessel density was also slightly negatively associated with dark vessel odds: for each 1-unit increase in the log(density), the odds of a vessel being dark decreased by 15% (OR = 0.85, 95% CI 0.80-0.91, p < 0.001).
 
 ### Discussion, Limitations, and Future Directions 
 
@@ -336,7 +331,8 @@ Only using density from 2025, assume density has stayed relatively constant betw
 Foreign fishing as another predictor
 include PRK, TWN, ERI 
 
-model 2 excludes PRK, Taiwan, and Eritrea (n = 136 vs 139)
+model 2 excludes PRK, Taiwan, and Eritrea (n = 136 vs 139) NOTE: three countries w/o GDP excluded from this model, may impact results 
+
 small / mid-size fleet
 
 National AIS carriage requirements vary by country and were not directly modeled 
